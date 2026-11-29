@@ -3746,7 +3746,7 @@ function worldTick(dt){
   if(R.spawnT<=0&&free<(LITE?12:16)&&REG[reg].mobs){R.spawnT=rnd(.9,1.9);
     for(let t=0;t<6;t++){const a=rnd(0,6.28),d=rnd(560,760),x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;if(x<120||y<120||x>WS-120||y>WS-120)continue;
       const rg=regionAt(x,y);if(!REG[rg].mobs||blockedAt(x,y,24)||Math.hypot(x-VIL.x,y-VIL.y)<SAFE+200||HAMS.some(h=>Math.hypot(x-h.x,y-h.y)<720))continue;if(garOn(MAP.wid)&&(nearRoad(x,y,330)||nearRoad(P.x,P.y,200))&&Math.random()<.7)continue;
-      const typ=pick(REG[rg].mobs),L=clamp(S.lvl+(Math.random()<.2?1:0)+WT().lv,REG[rg].min+WT().lv,Math.max(REG[rg].max,70)+WT().lv);let n=Math.round((typ==='essaim'?ri(4,6):typ==='brute'?1:ri(2,4))*(DF().pack||1));
+      const typ=pick(REG[rg].mobs),L=clamp(S.lvl+(Math.random()<.2?1:0)+WT().lv,REG[rg].min+WT().lv,Math.max(REG[rg].max,70)+WT().lv);const tb=ET[typ]||{},heavy=!!(tb.charge&&tb.hp>=2.5),swarm=typ==='essaim'||tb.look==='essaim';let n=Math.round((swarm?ri(4,6):heavy?1:ri(2,4))*(DF().pack||1));
       if(Math.random()<.08*(DF().elite||1))makeEnemy(pick(REG[rg].mobs.filter(x=>x!=='essaim')),x,y,{L,elite:pick(ELITE_AFF)});
       for(let i=0;i<n;i++)makeEnemy(typ,x+rnd(-60,60),y+rnd(-60,60),{L});break}}
 }
@@ -6301,7 +6301,7 @@ async function openAvent(){if(!avOn())return;await avSync();const d=avDay(),C=av
 function avUpd(){const b=$('bAvent');if(!b)return;b.hidden=!avOn();const dt=$('avDot');if(dt)dt.hidden=avDone()}
 setTimeout(()=>{try{const b=$('bAvent');if(b)b.onclick=()=>openAvent();avUpd();setInterval(avUpd,60000);setTimeout(avSync,4000)}catch(e){}},500);
 /* ========== Réglages ========== */
-const GAMEV=158;
+const GAMEV=159;
 const CFG={master:.9,music:.55,sfx:.6,shake:1,dmg:1,flash:1,fx:1};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('cendres_vael_cfg')||'{}'))}catch(e){}
 function cfgSave(){try{localStorage.setItem('cendres_vael_cfg',JSON.stringify(CFG))}catch(e){}}
