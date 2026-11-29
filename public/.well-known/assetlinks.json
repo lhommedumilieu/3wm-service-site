@@ -1,0 +1,11 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "net.wm3.vael",
+    "sha256_cert_fingerprints": [
+      "54:44:B0:08:AF:B3:EA:A2:9F:D3:8D:81:16:2C:E1:B8:92:8B:F5:4C:62:D7:32:16:BC:44:96:51:DB:7B:3E:36",
+      "C2:FF:0A:15:18:B7:E7:5A:24:FF:46:1E:FA:E9:CF:58:42:C7:2A:5A:A8:2F:1F:3D:F2:BF:1F:4F:C8:46:97:A0"
+    ]
+  }
+}]
