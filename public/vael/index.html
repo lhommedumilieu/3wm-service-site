@@ -1059,9 +1059,10 @@ const IN={held:[0,0,0,0],kh:[0,0,0,0],jx:0,jy:0,keys:{}};
 function modObj(ids){const m={hp:1,dmg:1,pack:1,spd:1,proj:0,leech:1,elite:1,loot:0};for(const id of ids){const d=MODS.find(x=>x.id===id);d.f(m);m.loot+=d.loot}const D=DF();m.spd*=D.spd||1;m.pack*=D.pack||1;m.elite*=D.elite||1;return m}
 function rollMods(t){if(t<2)return[];const n=t<4?ri(0,1):t<8?ri(1,2):ri(2,3);const ids=MODS.map(m=>m.id).sort(()=>Math.random()-.5);return ids.slice(0,n)}
 function startRun(tier,mods){
-  genRift();S.lastTier=tier;prepRun('rift',{tier,L:tier*2-1,modIds:mods,mods:modObj(mods),goal:40+tier*3,timeLim:300});initPlayer(WS/2,WS/2);
+  genRift();S.lastTier=tier;prepRun('rift',{tier,L:tier*2-1,modIds:mods,mods:modObj(mods),goal:40+tier*3,timeLim:300});initPlayer(WS/2,WS/2);Object.assign(R,window.RUNOPT||{});window.RUNOPT=null;
+  if(R.wb){R.goal=99999;setTimeout(wbSpawn,1500);toast('👑 Boss de la semaine : préparez-vous… le chrono démarre à son arrivée','leg');return}
   for(let i=0;i<3;i++)spawnPack(true);
-  toast(`Faille ${ROMAN(tier)} — abattez ${R.goal} monstres pour faire venir le gardien`);
+  toast(`${R.daily?'📅 Faille du jour — ':''}Faille ${ROMAN(tier)} — abattez ${R.goal} monstres pour faire venir le gardien`);
 }
 
 /* ========== Cartes : monde ouvert, donjons, failles ========== */
@@ -1462,14 +1463,14 @@ function kill(e){
   if(e.boss){$('bossBar').classList.remove('rage');hitStop(.18)}else if(e.elite){hitStop(.07);shake(4)}
   if(e.boss&&R.mode!=='rift'){sfx('boom');try{b3death(e)}catch(_){};if(!smpPlay('felled',.9,.6))sfx('fanfare',.8);shake(14);$('bossBar').hidden=true;R.boss=null;celebrate('Victoire',e.name,'est vaincu !','#ff7a3a','☠');
     if(R.mode==='dungeon'){R.bossDead=true;questDungeon(R.did);for(const m of E)if(m!==e&&!m.dead&&!m.remote&&!m.boss){m.dead=1;m.vanish=1;for(let i=0;i<8;i++)part(m.x+rnd(-m.r,m.r),m.y-rnd(0,m.r*1.5),rnd(-30,30),rnd(-60,-15),.6,'#8a8090',4)}FEAT.push({type:'portal',x:e.x,y:e.y+150});setTimeout(()=>toast(VLANG==='fr'?'Donjon terminé ! Ramassez le butin, puis prenez le portail':'Dungeon cleared! Grab the loot, then take the portal','leg'),1500)}}
-  else if(e.boss){R.bossDead=true;sfx('boom');R.endT=4.5;$('bossBar').hidden=true;shake(14);
+  else if(e.boss){R.bossDead=true;sfx('boom');R.endT=4.5;try{s5BossKill(e)}catch(_){}$('bossBar').hidden=true;shake(14);
     const el=R.t,fr=el/R.timeLim,up=fr<=.5?3:fr<=.75?2:fr<=1?1:0;R.up=up;R.el=el;S.riftRec=S.riftRec||{};R.newRec=!S.riftRec[R.tier]||el<S.riftRec[R.tier];if(R.newRec)S.riftRec[R.tier]=Math.round(el);
-    S.maxTier=Math.max(S.maxTier,R.tier+Math.max(1,up));
+    if(!R.wb)S.maxTier=Math.max(S.maxTier,R.tier+Math.max(1,up));
     const g=Math.round(120*R.tier*(1+up*.3));S.gold+=g;const gk=pick(Object.keys(GEMS))+Math.min(5,1+Math.floor(R.tier/6));S.gems[gk]=(S.gems[gk]||0)+1;
     const nl=(R.tier>=4?1:0)+Math.floor(R.tier/10)+(up>=2?1:0);for(let i=0;i<nl;i++)addDrop(e.x+rnd(-60,60),e.y+rnd(-60,60),{kind:'item',item:makeItem(pick(SLOTS)[0],R.L+2,Math.random()<.15?4:3)});
     const shd=3+Math.floor(R.tier/2)+up;S.shards=(S.shards||0)+shd;if(Math.random()<.2+R.tier*.02)addDrop(e.x,e.y,{kind:'item',item:makeItem(pick(SLOTS)[0],R.L+2,4,{relic:1})});toast(`+${shd} éclats de faille 💠 (${S.shards}) — à échanger auprès d’Azhar`,'leg');
     if(S.lvl>=70)gainXP(parNeed(S.par||0)*(.1+R.tier*.02));
-    toast(up?`Gardien vaincu en ${fmtT(el)} — +${up} palier${up>1?'s':''} !`:`Gardien vaincu en ${fmtT(el)} (temps dépassé)`,'leg');toast(`+${fmt(g)} or · +1 ${gemName(gk)}${nl?` · ${nl} légendaire${nl>1?'s':''}`:''}`,'leg');save()}
+    if(!R.wb)toast(up?`Gardien vaincu en ${fmtT(el)} — +${up} palier${up>1?'s':''} !`:`Gardien vaincu en ${fmtT(el)} (temps dépassé)`,'leg');toast(`+${fmt(g)} or · +1 ${gemName(gk)}${nl?` · ${nl} légendaire${nl>1?'s':''}`:''}`,'leg');save()}
 }
 const PAR={dmg:{n:'Puissance',d:'+1 % de dégâts',max:0},vie:{n:'Vitalité',d:'+1 % de vie max',max:0},crit:{n:'Précision',d:'+0,1 % de critique',max:100},vit:{n:'Célérité',d:'+0,2 % de vitesse d’attaque',max:100},mf:{n:'Fortune',d:'+1 % de trouvaille d’objets',max:100},arm:{n:'Rempart',d:'+1 % d’armure',max:0}};
 const parNeed=n=>Math.round(xpNeed(70)*.6*(1+n*.05));
@@ -1810,7 +1811,7 @@ function update(dt){
   R.t+=dt;
   updPlayer(dt);
   if(R.mode==='world')worldTick(dt);else if(R.mode==='dungeon')dungeonTick(dt);
-  else if(!R.boss){R.spawnT-=dt;const cap=Math.min(36,13+R.tier*1.5);if(R.spawnT<=0&&E.length<cap){spawnPack();R.spawnT=rnd(.5,1.3)}
+  else if(!R.boss&&!R.wb){R.spawnT-=dt;const cap=Math.min(36,13+R.tier*1.5);if(R.spawnT<=0&&E.length<cap){spawnPack();R.spawnT=rnd(.5,1.3)}
     if(R.kills>=R.goal)spawnBoss()}
   extraTick(dt);{const pr0=PR.length,z0=Z.length;for(const e of E)if(!e.dead){if(e.remote)netProxy(e,dt);else if(e.raid)raidUpd(e,dt);else if(e.escort)escortUpd(e,dt);else netUpd(e,dt)}netEmit(pr0,z0)}
   separate();
@@ -2818,7 +2819,7 @@ function openRiftDlg(){
   <div class="stepper"><button class="sq" id="rdMinus" ${sel.tier<=1?'disabled':''} aria-label="Palier précédent">−</button><div style="text-align:center"><div class="lbl">Palier de faille</div><b style="font-size:28px">${ROMAN(sel.tier)}</b><div class="lbl" style="text-transform:none;letter-spacing:.02em">Monstres niveau ${sel.tier*2-1} · palier max ${ROMAN(S.maxTier)}${rec?' · record '+fmtT(rec):''}</div></div><button class="sq" id="rdPlus" ${sel.tier>=S.maxTier?'disabled':''} aria-label="Palier suivant">+</button></div>
   <ul class="mods" style="margin:10px 0">${mods}</ul>
   ${sel.tier>=2?`<button class="btn" id="rdReroll" style="width:100%" ${S.orbs.chaos<1?'disabled':''}>Relancer les modificateurs (1 orbe du chaos · ${S.orbs.chaos} en stock)</button>`:''}`;
-  openDlg(h,[['⚔ Entrer dans la faille '+ROMAN(sel.tier),riftGo],['💠 Reliques de faille ('+(S.shards||0)+(VLANG==='fr'?' éclats)':' shards)'),openRelicShop],['Pas maintenant',closeDlg]]);
+  openDlg(h,[['⚔ Entrer dans la faille '+ROMAN(sel.tier),riftGo],['📅 Faille du jour'+(dailyDone()?' ✅':' 🎁'),openDailyDlg],['👑 Boss de la semaine',openWBDlg],['💠 Reliques de faille ('+(S.shards||0)+(VLANG==='fr'?' éclats)':' shards)'),openRelicShop],['Pas maintenant',closeDlg]]);
   const st=t=>{sel.tier=clamp(t,1,S.maxTier);sel.mods=rollMods(sel.tier);openRiftDlg()};
   $('rdMinus').onclick=()=>st(sel.tier-1);$('rdPlus').onclick=()=>st(sel.tier+1);
   if($('rdReroll'))$('rdReroll').onclick=()=>{if(S.orbs.chaos<1)return;S.orbs.chaos--;sel.mods=rollMods(sel.tier);if(!sel.mods.length)sel.mods=[pick(MODS).id];save();openRiftDlg()};
@@ -3684,7 +3685,7 @@ function enterWorld(wid,x,y){
   prepRun('world');initPlayer(x,y);pushOut(P);
   for(const f of FEAT)f.alive=0,f.spawned=0,f.bossOn=0,f.on=0;
   if(wid!=='domaine'&&!FEAT.some(f=>f.type==='stashbox')){let best=null;for(const [dx,dy] of [[140,70],[-140,70],[150,-40],[-150,-40],[0,150],[110,130],[-110,130],[200,0],[-200,0]]){const o={x:VIL.x+dx,y:VIL.y+dy,r:26};pushOut(o);const m=Math.hypot(o.x-VIL.x-dx,o.y-VIL.y-dy);if(!best||m<best.m)best={x:o.x,y:o.y,m};if(m<4)break}FEAT.push({type:'stashbox',x:best.x,y:best.y})}
-  try{garPlace()}catch(e){}try{s2Check()}catch(e){}
+  try{garPlace()}catch(e){}try{s2Check()}catch(e){}try{if(!window._dh&&S.lvl>=10&&!dailyDone()&&MAP.kind==='world'){window._dh=1;const D=dailyS(),st=D.d===dayId()-1?D.streak:0;setTimeout(()=>toast(`📅 La faille du jour vous attend : touchez la pierre de faille du village${st?' (série de '+st+' jour'+(st>1?'s':'')+' 🔥)':''}.`,'leg'),5000)}}catch(e){}
   arrivalScene(wid);
   if(wid==='domaine')kEnter();
   if(!Object.keys(S.q).length&&(S.seenW||{})[wid]&&wid!=='brumeval')setTimeout(()=>toast('Parlez aux villageois marqués « ! » pour recevoir des quêtes','leg'),600);
@@ -4688,6 +4689,45 @@ function drawHRefl(e,a,w,tt){const im=hmir(S.cls);const r=e.r;cx.save();cx.globa
   cx.save();cx.translate(e.x+lg,e.y+r*.55-bob);cx.scale(fl,1);cx.drawImage(im,-W2/2,-H,W2,H);cx.globalCompositeOperation='lighter';cx.globalAlpha=(e.flash>0?.7:.2)+Math.sin(tt*6)*.05;cx.drawImage(im,-W2/2,-H,W2,H);cx.restore();
   if(Math.random()<.25)part(e.x+rnd(-r,r),e.y-rnd(0,r*4),rnd(-10,10),rnd(-50,-20),.6,'#c8a8ff',2)}
 
+/* ========== Faille du jour + Boss de la semaine ========== */
+const dayId=()=>{const d=new Date();return d.getFullYear()*1000+Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,1))/864e5)};
+const dayRnd=(seed)=>{let x=Math.sin(seed*9301+49297)*233280;return x-Math.floor(x)};
+function dailyS(){S.dfj=S.dfj||{d:0,streak:0,done:0};return S.dfj}
+function dailyMods(){const d=dayId(),ids=MODS.map(m=>m.id),a=ids[Math.floor(dayRnd(d)*ids.length)];let b=ids[Math.floor(dayRnd(d+7)*ids.length)];if(b===a)b=ids[(ids.indexOf(a)+1)%ids.length];return[a,b]}
+const dailyTier=()=>Math.max(1,S.maxTier||1,Math.ceil(((S.lvl||1)+1)/2));
+const dailyDone=()=>dailyS().done===dayId();
+const WBL=[['Vael, le Roi Cendre','brute','#5a1a24'],['Isolde, la Reine de Givre','elemglace','#bfe6ff'],['Ashkar, le Dieu Endormi','momie','#e0b030'],['Séraphiel, l’Ange Déchu','spectre','#f0f0ff'],['La Reine des Ronces','brute','#5a8a3a'],['Le Léviathan','noye','#3a6a8a'],['La Flamme Originelle','spectre','#ff8a2a'],['Vorgath, le Maître des Forges','brute','#a04a1a'],['Malkharys, le Roi-Miroir','brute','#8a60d0']];
+const wbNow=()=>WBL[((wkId()%WBL.length)+WBL.length)%WBL.length];
+function wbS(){const w=wkId();if(!S.wbs||S.wbs.w!==w)S.wbs={w,best:0,rew:0,tries:0};return S.wbs}
+const fmtT1=t=>{const s=Math.max(0,t);return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')+'.'+Math.floor((s*10)%10)};
+function openDailyDlg(){const D=dailyS(),d=dayId(),done=dailyDone(),st=D.d===d-1||D.d===d?D.streak:0,t=dailyTier(),m=dailyMods();
+  const mods=m.map(id=>{const x=MODS.find(q=>q.id===id);return`<li><span>${x.n}</span><span>+${x.loot} % butin</span></li>`}).join('');
+  const h=`<h3>📅 Faille du jour</h3><div class="sub">Une faille différente chaque jour, la même pour tous les joueurs</div>
+  <ul class="mods" style="margin:8px 0">${mods}</ul><p class="note">Palier <b>${ROMAN(t)}</b> · monstres niveau ${t*2-1}.</p>
+  <p class="note">🎁 <b>Coffre du jour</b> (une fois par jour) : beaucoup d’or, 2 orbes rares, un objet légendaire, 3 💎 gemmes royales${S.eveil?' et une chance d’Éclat du Miroir':''}.</p>
+  <p class="note">🔥 <b>Série : ${st} jour${st>1?'s':''}</b>. À 3 jours d’affilée : un 2e objet légendaire. À 7 jours : un objet d’ensemble garanti. Un jour manqué remet la série à zéro.</p>
+  ${done?'<p class="note" style="color:#8fd08f">✅ Coffre du jour déjà récupéré. Revenez demain ! Vous pouvez quand même refaire la faille.</p>':''}`;
+  openDlg(h,[['⚔ Entrer dans la faille du jour',()=>{sel.tier=t;sel.mods=m;window.RUNOPT={daily:1};riftGo()}],['Retour',openRiftDlg]])}
+function openWBDlg(){const B=wbNow(),W=wbS(),dl=(7-((new Date().getDay()+6)%7));
+  const h=`<h3>👑 Boss de la semaine</h3><div class="sub">${B[0]}</div>
+  <p class="note">Un boss légendaire revient chaque semaine, plus fort que jamais. Battez-le <b>le plus vite possible</b> : votre meilleur temps entre dans le classement de la semaine. Changement de boss dans ${dl} jour${dl>1?'s':''}.</p>
+  <p class="note">🎁 Première victoire de la semaine : un objet d’ensemble, 2 orbes d’exaltation et 5 💎 gemmes royales.</p>
+  <p class="note">Votre meilleur temps cette semaine : <b>${W.best?fmtT1(W.best/10):'—'}</b>${W.rew?' · récompense déjà reçue':''}</p>${S.lvl<20?'<p class="note" style="color:#f3a08a">Disponible à partir du niveau 20.</p>':''}`;
+  openDlg(h,[...(S.lvl>=20?[['⚔ Affronter '+B[0].split(',')[0],()=>{sel.tier=dailyTier();sel.mods=[];window.RUNOPT={wb:1};riftGo()}]]:[]),['🏆 Classement',()=>{closeDlg();openLB()}],['Retour',openRiftDlg]])}
+function wbSpawn(){if(!R||R.mode!=='rift'||R.boss)return;const B=wbNow(),a=rnd(0,6.28),x=clamp(P.x+Math.cos(a)*380,160,WS-160),y=clamp(P.y+Math.sin(a)*380,160,WS-160);
+  const L=Math.max(R.L,(S.lvl||1))+2;const e=makeEnemy(B[1],x,y,{L});e.boss=1;e.r=46;e.maxhp=e.hp=mHP(L)*70*(R.mods&&R.mods.hp||1);e.dmg*=1.7;e.spd=90;e.atkT=1.8;e.col=B[2];e.name=B[0];R.boss=e;R.wbT0=R.t;R.wbL=L;
+  $('bossBar').hidden=false;$('bossName').textContent='👑 '+e.name;try{bossCard(e)}catch(_){}
+  toast('👑 Boss de la semaine : '+e.name+' !','leg');sfx('roar');shake(12);for(let i=0;i<50;i++)part(x,y,rnd(-220,220),rnd(-220,220),.9,'#ffd06a',3)}
+function s5BossKill(e){if(!R)return;
+  if(R.daily){const D=dailyS(),d=dayId();if(D.done!==d){D.streak=(D.d===d-1)?D.streak+1:1;D.d=d;D.done=d;
+      const g=Math.round(400*R.tier*(1+D.streak*.1));S.gold+=g;S.orbs.exalt=(S.orbs.exalt||0)+1;S.orbs.divin=(S.orbs.divin||0)+1;S.gemR=(typeof GEMR==='function'?GEMR():S.gemR||0)+3;
+      addDrop(e.x,e.y,{kind:'item',item:makeItem(pick(SLOTS)[0],R.L+2,4)});if(D.streak>=3)addDrop(e.x+40,e.y,{kind:'item',item:makeItem(pick(SLOTS)[0],R.L+2,4)});if(D.streak>=7&&D.streak%7===0)addDrop(e.x-40,e.y,{kind:'item',item:makeItem(pick(SLOTS)[0],R.L+2,5)});
+      if(S.eveil&&Math.random()<.35)try{s2Kill({t:'reflsold',boss:1,x:e.x,y:e.y})}catch(_){}
+      save();setTimeout(()=>celebrate('Coffre du jour',`Série : ${D.streak} jour${D.streak>1?'s':''} 🔥`,`+${fmt(g)} or · 2 orbes · légendaire · +3 💎`,'#f3d48a','📅'),900)}}
+  if(R.wb){const W=wbS(),t=Math.max(5,R.t-(R.wbT0||0)),dt=Math.round(t*10);W.tries++;const rec=!W.best||dt<W.best;if(rec){W.best=dt;W.bl=R.wbL;try{const k=wkS();k.sent=-1}catch(_){}}
+    if(!W.rew){W.rew=1;S.orbs.exalt=(S.orbs.exalt||0)+2;S.gemR=(typeof GEMR==='function'?GEMR():S.gemR||0)+5;addDrop(e.x,e.y,{kind:'item',item:makeItem(pick(SLOTS)[0],R.L+2,5)})}
+    save();setTimeout(()=>celebrate('Boss de la semaine',`Temps : ${fmtT1(t)}`,rec?'Nouveau record personnel ! Envoyé au classement.':'Record de la semaine : '+fmtT1(W.best/10),'#ffd06a','👑'),900);setTimeout(()=>{try{lbPush()}catch(_){}},2500)}}
+
 function s2Echo(id,m){if(!R||R.over||!P||P.leap)return;const cd=P.cds[id],mp=P.mp,lk=P.lock;P._echo=m;P.cds[id]=0;P.lock=0;P.mp=1e9;try{cast(id)}catch(_){}P._echo=0;P.cds[id]=cd;P.mp=mp;P.lock=lk;ringFX(P.x,P.y,70,'190,150,255',.5);FT.push({x:P.x,y:P.y-60,v:'Reflet !',t:0,col:'#c8a8ff'})}
 function htmlEveil(){const ids=Object.keys(SK).filter(id=>SK[id].ev);if(!ids.length)return'';
   if(!S.eveil){const fin=S.q&&S.q.flammeq&&S.q.flammeq.s==='d';return`<section class="tier lock ev"><header><h3>✷ Éveil du Miroir</h3><span>${fin?'Saison 2 : terminez la quête « L’Éveil » à Vael Inversée':'Saison 2 : terminez d’abord l’histoire (la Flamme Originelle)'}</span></header><div class="nodes">${ids.map(id=>`<button class="node${SK[id].act?'':' pas'}${skSel===id?' sel':''}" data-sk="${id}"><span class="gl">${SK[id].ic}</span><b>${SK[id].n}</b><small>${SK[id].act?'Active':'Passive'} · 0/${SK[id].max}</small></button>`).join('')}</div></section>`}
@@ -5534,11 +5574,12 @@ const wkId=(o=0)=>Math.floor((Date.now()/864e5+3)/7)+o;
 function wkS(){const w=wkId();if(!S.wk||S.wk.w!==w)S.wk={w,k:0,b:0,sent:-1};return S.wk}
 function wkKill(e){const W=wkS();W.k++;if(e.boss||e.xmas)W.b++}
 async function lbPush(){try{if(!accIn()||!S||!S.wk)return;const W=wkS();if(W.sent===W.k)return;if(!(await accRefresh()))return;
-  const r=await sbFetch('/rest/v1/vael_scores?on_conflict=user_id,week',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{user_id:ACC.s.id,week:W.w,pseudo:(ACC.pseudo||'Héros').slice(0,24),kills:Math.min(W.k,200000),boss:Math.min(W.b,5000)}});if(r.ok)W.sent=W.k}catch(e){}}
+  const r=await sbFetch('/rest/v1/vael_scores?on_conflict=user_id,week',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{user_id:ACC.s.id,week:W.w,pseudo:(ACC.pseudo||'Héros').slice(0,24),kills:Math.min(W.k,200000),boss:Math.min(W.b,5000),...(S.wbs&&S.wbs.w===W.w&&S.wbs.best>=50?{wbt:Math.min(36000,S.wbs.best),wbl:S.wbs.bl||null}:{})}});if(r.ok)W.sent=W.k}catch(e){}}
 setInterval(lbPush,90000);
 async function openLB(){paused=true;clearInput();openDlg('<h3>🏆 Classement de la semaine</h3><p class="note">Chargement…</p>',[['Fermer',closeDlg]]);await lbPush();
   let rows=[],last=[];try{const a=await sbFetch(`/rest/v1/vael_scores?week=eq.${wkId()}&order=kills.desc&limit=20&select=pseudo,kills,boss,user_id`,{auth:false});rows=a.ok&&Array.isArray(a.j)?a.j:[];
     const b=await sbFetch(`/rest/v1/vael_scores?week=eq.${wkId(-1)}&order=kills.desc&limit=3&select=pseudo,kills,user_id`,{auth:false});last=b.ok&&Array.isArray(b.j)?b.j:[]}catch(e){}
+  let wbr=[];try{const c=await sbFetch(`/rest/v1/vael_scores?week=eq.${wkId()}&wbt=not.is.null&order=wbt.asc&limit=10&select=pseudo,wbt,wbl,user_id`,{auth:false});wbr=c.ok&&Array.isArray(c.j)?c.j:[]}catch(e){}
   const DEVID='e95924ca-df0c-44e6-856a-0ce43432e75c';rows=rows.filter(r=>r.user_id!==DEVID);last=last.filter(r=>r.user_id!==DEVID);
   const me=accIn()?ACC.s.id:null;if(me&&me!==DEVID&&last.some(r=>r.user_id===me)&&S.champ!==wkId()){S.champ=wkId();save();toast('🏆 Vous étiez dans le top 3 la semaine dernière : titre « Champion de la semaine » débloqué !','leg')}
   const d=new Date(),dl=(7-((d.getDay()+6)%7));let h=`<h3>🏆 Classement de la semaine</h3><p class="note">Monstres vaincus cette semaine. Le top 3 gagne le titre « Champion de la semaine » pour la semaine suivante. Fin dans ${dl} jour${dl>1?'s':''}.</p>`;
@@ -5546,7 +5587,9 @@ async function openLB(){paused=true;clearInput();openDlg('<h3>🏆 Classement de
   h+=`<div class="dql"><div class="dq" style="border-color:#c9a24a;background:linear-gradient(90deg,#3a2a10,#1a1410)"><div><b>👑 Escro</b><small>${VLANG==='fr'?'Concepteur du jeu · hors classement':'Game designer · unranked'}</small></div></div></div>`;
   h+='<div class="dql">'+(rows.length?rows.map((r,i)=>`<div class="dq${r.user_id===me?' ok':''}"><div><b>${['🥇','🥈','🥉'][i]||'#'+(i+1)} ${String(r.pseudo).replace(/[<>&]/g,'')}</b><small>${fmt(r.kills)} monstres · ${fmt(r.boss)} boss</small></div></div>`).join(''):'<p class="note">Personne pour l’instant : soyez le premier !</p>')+'</div>';
   if(last.length)h+=`<p class="note">Champions de la semaine dernière : ${last.map(r=>String(r.pseudo).replace(/[<>&]/g,'')).join(', ')}</p>`;
-  h+=`<p class="note">Vos chiffres : ${fmt(wkS().k)} monstres · ${fmt(wkS().b)} boss</p>`;if($('dCard'))openDlg(h,[['Fermer',closeDlg]])}
+  h+=`<p class="note">Vos chiffres : ${fmt(wkS().k)} monstres · ${fmt(wkS().b)} boss</p>`;
+  {const DV='e95924ca-df0c-44e6-856a-0ce43432e75c';wbr=wbr.filter(r=>r.user_id!==DV);h+=`<h3 style="margin-top:14px">👑 Boss de la semaine : ${wbNow()[0]}</h3><p class="note">Les meilleurs temps pour l’abattre (Azhar le Passeur → Boss de la semaine).</p><div class="dql">`+(wbr.length?wbr.map((r,i)=>`<div class="dq${r.user_id===me?' ok':''}"><div><b>${['🥇','🥈','🥉'][i]||'#'+(i+1)} ${String(r.pseudo).replace(/[<>&]/g,'')}</b><small>${fmtT1(r.wbt/10)}${r.wbl?' · niveau '+r.wbl:''}</small></div></div>`).join(''):'<p class="note">Aucun temps pour l’instant : soyez le premier !</p>')+'</div>';const W2=wbS();if(W2.best)h+=`<p class="note">Votre meilleur temps : ${fmtT1(W2.best/10)}</p>`}
+  if($('dCard'))openDlg(h,[['Fermer',closeDlg]])}
 /* ========== Noël ========== */
 let XTREE=null,XT=120;
 const XMAS=()=>{const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=6)||/[?&]noel=1/.test(location.search)};
@@ -6155,7 +6198,7 @@ async function shopReturn(){const q=new URLSearchParams(location.search),a=q.get
     openDlg(nw==='fondateur'?'<h3>Merci, Fondateur !</h3><p>Votre Pack Fondateur est débloqué. Retrouvez vos familiers, couleurs de sorts et votre titre dans la fiche Héros, rubrique Apparence.</p>':'<h3>Merci pour votre soutien !</h3><p>Votre Pack Compagnons est débloqué : retrouvez vos 5 nouveaux familiers dans la fiche Héros, rubrique Apparence.</p>',[['Super !',closeDlg]]);return}}
   toast('Le déblocage prend plus de temps que prévu : relancez le jeu dans quelques minutes.')}
 /* ========== Réglages ========== */
-const GAMEV=152;
+const GAMEV=153;
 const CFG={master:.9,music:.55,sfx:.6,shake:1,dmg:1,flash:1,fx:1};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('cendres_vael_cfg')||'{}'))}catch(e){}
 function cfgSave(){try{localStorage.setItem('cendres_vael_cfg',JSON.stringify(CFG))}catch(e){}}
