@@ -528,7 +528,11 @@ body.lbox #hud *,body.insay #hud *{pointer-events:none!important}
 #intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity .35s}#intro video.on{opacity:1}#intro video.bk{object-fit:cover;filter:blur(28px) brightness(.45);transform:scale(1.15)}
 #intro .tp{position:relative;text-align:center;padding:0 24px;max-width:90vw;font:600 18px Cinzel,Georgia,serif;letter-spacing:2px;color:#e8c070;text-shadow:0 0 18px rgba(232,105,44,.6);animation:itp 1.6s ease-in-out infinite}
 #intro .sk{position:absolute;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:600 12px system-ui;color:#fff9;opacity:0;transition:opacity .6s}
-@keyframes itp{0%,100%{opacity:.35}50%{opacity:1}}</style>
+@keyframes itp{0%,100%{opacity:.35}50%{opacity:1}}/* v1.3 : annonces plus discrètes pour laisser voir le jeu */
+#bossCard,#bossCard.spr{top:calc(env(safe-area-inset-top,0px) + 70px);width:min(30vw,118px)}#bossCard img,#bossCard.spr img{border-width:1.5px;border-radius:9px;box-shadow:0 0 0 1px #000,0 6px 18px #000a}#bossCard b{font-size:13px;margin-top:3px}
+#toasts{top:calc(env(safe-area-inset-top,0px) + 132px);width:min(72vw,340px);gap:4px}#toasts .toast{font-size:12px;padding:4px 10px;background:#0d0b0fb8;border-radius:7px}#toasts .toast.leg{font-size:14px}
+#celeb{top:calc(env(safe-area-inset-top,0px) + 64px);transform:scale(.7);transform-origin:top center}
+</style>
 <div id="intro"><div class="tp" id="introTp"></div><div class="sk" id="introSk"></div></div>
 <script>(function(){var o=document.getElementById('intro');var L=(function(){try{var l=localStorage.getItem('cendres_vael_lang');if(l)return l}catch(e){}return(navigator.language||'fr').slice(0,2)==='fr'?'fr':'en'})();
 var skip=false;try{skip=localStorage.getItem('cendres_vael_nointro')==='1'||sessionStorage.getItem('cendres_vael_intro')==='1'}catch(e){}
@@ -2135,7 +2139,7 @@ function drawCore(dt){
     for(const e of E){if(!inV(e.x,e.y)||e.boss)continue;
       if(e.hp<e.maxhp){const w=Math.max(26,e.r*2.2),y=e.y-e.r-14;cx.fillStyle='#000c';cx.fillRect(e.x-w/2-1,y-1,w+2,6);cx.fillStyle=e.elite?'#6f86ff':'#c42630';cx.fillRect(e.x-w/2,y,w*Math.max(0,e.hp/e.maxhp),4)}
       if(e.elite){cx.font=`400 15px 'Pirata One',serif`;cx.textAlign='center';cx.lineWidth=3.5;cx.strokeStyle='#000';cx.strokeText(e.name,e.x,e.y-e.r-20);cx.fillStyle='#a9b8ff';cx.fillText(e.name,e.x,e.y-e.r-20)}}
-    sqDrawPr();if(WN.emo&&performance.now()<WN.emoT)wnDrawEmo(P.x,P.y-98,WN.emo);lifeDraw();cx.textAlign='center';
+    sqDrawPr();if(CHAT.my&&performance.now()<CHAT.myT)chatBubble(CHAT.my,P.x,P.y-84);else if(WN.emo&&performance.now()<WN.emoT)wnDrawEmo(P.x,P.y-98,WN.emo);lifeDraw();cx.textAlign='center';
     if(CFG.dmg)for(const f of FT){const k=f.t/.8;if(f.vx===undefined)f.vx=rnd(-22,22);cx.globalAlpha=1-k*k*k;const pop=k<.1?1.55-k*5.5:1,x=f.x+f.vx*k,y=f.y-k*40-(k<.15?k*30:4.5);
       if(f.crit){const sz=Math.round(28*pop);cx.font=`${sz}px 'Pirata One','Palatino Linotype',serif`;cx.lineWidth=5;cx.strokeStyle='#1a0600';const t=fmt(f.v)+'!';cx.strokeText(t,x,y);
         const gg=cx.createLinearGradient(0,y-sz*.75,0,y);gg.addColorStop(0,'#fff6c8');gg.addColorStop(.5,'#ffc23a');gg.addColorStop(1,'#d2541a');cx.fillStyle=gg;cx.fillText(t,x,y);if(k<.55){cx.globalAlpha=(1-k/.55)*.95;cx.font=`800 11px 'Alegreya Sans',sans-serif`;cx.lineWidth=3;cx.strokeStyle='#1a0600';cx.strokeText(vt('CRITIQUE'),x,y-sz*.85);cx.fillStyle='#ffe9a8';cx.fillText(vt('CRITIQUE'),x,y-sz*.85)}}
@@ -2802,7 +2806,7 @@ function celNext(){{const w=(window.BCARD_UNTIL||0)-performance.now();if(w>0&&CE
   setTimeout(()=>{if(!d.isConnected)return;d.classList.add('out');setTimeout(()=>{if(!d.isConnected)return;d.remove();CEL.cur=null;celNext()},480)},CEL.q.length?1700:2500)}
 function toastK(key,msg,cls){const box=$('toasts');let t=box&&[...box.children].find(c=>c.dataset.k===key);if(!t){toast(msg,cls);t=box.lastChild;if(t)t.dataset.k=key;return}t.textContent=msg;t.style.opacity=1;t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump');clearTimeout(t._tm);clearTimeout(t._tm2);t._tm=setTimeout(()=>{t.style.opacity=0;t._tm2=setTimeout(()=>t.remove(),400)},2600)}
 function toast(msg,cls){const t=document.createElement('div');t.className='toast '+(cls||'');t.textContent=msg;const box=$('toasts');box.appendChild(t);
-  while(box.children.length>4)box.firstChild.remove();t._tm=setTimeout(()=>{t.style.opacity=0;t._tm2=setTimeout(()=>t.remove(),400)},2600)}
+  while(box.children.length>2)box.firstChild.remove();t._tm=setTimeout(()=>{t.style.opacity=0;t._tm2=setTimeout(()=>t.remove(),400)},2300)}
 
 /* ========== Écrans ========== */
 let paused=false;
@@ -6243,7 +6247,7 @@ function chatOpen(){if(!(NET.room||WN.z)||!CHAT.on)return;clearInput();CHAT.unre
   chatHist();chatPlayers();$('chatP').hidden=false}
 function chatClose(){$('chatP').hidden=true;try{$('chTxt').blur()}catch(e){}}
 function chatSend(t){if(!NET.room&&!WN.z)return;const now=performance.now();if(now-CHAT.last<1200){toast('Doucement : un message toutes les secondes.');return}
-  t=chatClean(t);if(!t)return;CHAT.last=now;if(NET.room)netSend({t:'chat',m:t});else wnSend({t:'w-chat',m:t});chatAdd((netName()||CLSN[S.cls])+' (vous)',S.cls,t,1);sfx('click')}
+  t=chatClean(t);if(!t)return;CHAT.last=now;CHAT.my=t;CHAT.myT=now+6000;if(NET.room)netSend({t:'chat',m:t});else wnSend({t:'w-chat',m:t});chatAdd((netName()||CLSN[S.cls])+' (vous)',S.cls,t,1);sfx('click')}
 function chatRecv(m){const p=NET.peers.get(m.id);if(!p||!CHAT.on||CHAT.mute.has(p.name))return;const t=chatClean(m.m);if(!t)return;
   p.say=t;p.sayT=performance.now()+6000;chatAdd(p.name,p.cls,t);sfx('click')}
 function chatUpd(){const b=$('bChat');if(!b)return;const on=!!((NET.room||WN.z)&&CHAT.on);b.hidden=!on;if(!on){chatClose();CHAT.unread=0;chatBadge()}}
@@ -7491,7 +7495,7 @@ async function openAvent(){if(!avOn())return;await avSync();const d=avDay(),C=av
 function avUpd(){const b=$('bAvent');if(!b)return;b.hidden=!avOn();const dt=$('avDot');if(dt)dt.hidden=avDone()}
 setTimeout(()=>{try{const b=$('bAvent');if(b)b.onclick=()=>openAvent();avUpd();setInterval(avUpd,60000);setTimeout(avSync,4000)}catch(e){}},500);
 /* ========== Réglages ========== */
-const GAMEV=170;const GAMEVN=()=>'1.'+Math.max(1,GAMEV-168);
+const GAMEV=171;const GAMEVN=()=>'1.'+Math.max(1,GAMEV-168);
 const CFG={master:.9,music:.55,sfx:.6,shake:1,dmg:1,flash:1,fx:1};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('cendres_vael_cfg')||'{}'))}catch(e){}
 function cfgSave(){try{localStorage.setItem('cendres_vael_cfg',JSON.stringify(CFG))}catch(e){}}
