@@ -532,6 +532,8 @@ body.lbox #hud *,body.insay #hud *{pointer-events:none!important}
 #bossCard,#bossCard.spr{top:calc(env(safe-area-inset-top,0px) + 70px);width:min(30vw,118px)}#bossCard img,#bossCard.spr img{border-width:1.5px;border-radius:9px;box-shadow:0 0 0 1px #000,0 6px 18px #000a}#bossCard b{font-size:13px;margin-top:3px}
 #toasts{top:calc(env(safe-area-inset-top,0px) + 132px);width:min(72vw,340px);gap:4px}#toasts .toast{font-size:12px;padding:4px 10px;background:#0d0b0fb8;border-radius:7px}#toasts .toast.leg{font-size:14px}
 #celeb{top:calc(env(safe-area-inset-top,0px) + 64px);transform:scale(.7);transform-origin:top center}
+input,textarea,#chTxt{-webkit-user-select:text!important;user-select:text!important;touch-action:manipulation}#chTxt{font-size:16px}
+#chatP,#chatP input,#chatP #chHist{pointer-events:auto}
 </style>
 <div id="intro"><div class="tp" id="introTp"></div><div class="sk" id="introSk"></div></div>
 <script>(function(){var o=document.getElementById('intro');var L=(function(){try{var l=localStorage.getItem('cendres_vael_lang');if(l)return l}catch(e){}return(navigator.language||'fr').slice(0,2)==='fr'?'fr':'en'})();
@@ -6258,8 +6260,13 @@ function chatBubble(t,x,y){cx.save();cx.font="700 12px 'Alegreya Sans',sans-seri
   cx.beginPath();cx.moveTo(x-5,by+bh);cx.lineTo(x,by+bh+6);cx.lineTo(x+5,by+bh);cx.fill();
   cx.fillStyle='#f2ebe0';cx.textAlign='center';cx.textBaseline='top';L.forEach((l,i)=>cx.fillText(l,x,by+5+i*15));cx.restore()}
 setTimeout(()=>{try{$('bChat').onclick=()=>{if($('chatP').hidden)chatOpen();else chatClose()};$('chX').onclick=chatClose;
-  const i=$('chTxt');const go=()=>{const v=i.value;if(v.trim()){chatSend(v);i.value=''}};$('chGo').onclick=go;
-  i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();go()}else if(e.key==='Escape')chatClose()});i.addEventListener('keyup',e=>e.stopPropagation())}catch(e){}},0);
+  const i=$('chTxt');let lastGo=0;const go=()=>{const now=performance.now();if(now-lastGo<350)return;const v=i.value;if(v.trim()){lastGo=now;chatSend(v);i.value=''}};
+  /* téléphone : on envoie dès l'appui (avant que le clavier se ferme et fasse bouger le bouton) */
+  const gb=$('chGo');gb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();setTimeout(go,0)});gb.onclick=e=>{e.preventDefault();go()};
+  i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'||e.keyCode===13){e.preventDefault();setTimeout(go,0)}else if(e.key==='Escape')chatClose()});
+  i.addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'||e.inputType==='insertParagraph'){e.preventDefault();setTimeout(go,0)}});
+  i.addEventListener('keyup',e=>e.stopPropagation());i.addEventListener('keypress',e=>e.stopPropagation());i.addEventListener('pointerdown',e=>e.stopPropagation());
+  $('chatP').addEventListener('pointerdown',e=>e.stopPropagation())}catch(e){}},0);
 
 /* ===== demande de suppression de compte (exigee par Google Play) ===== */
 function accDelAsk(){const pr=(window.VLANG==='en'?'privacy.html':'confidentialite.html')+'#'+(window.VLANG==='en'?'deletion':'suppression');
@@ -7495,7 +7502,7 @@ async function openAvent(){if(!avOn())return;await avSync();const d=avDay(),C=av
 function avUpd(){const b=$('bAvent');if(!b)return;b.hidden=!avOn();const dt=$('avDot');if(dt)dt.hidden=avDone()}
 setTimeout(()=>{try{const b=$('bAvent');if(b)b.onclick=()=>openAvent();avUpd();setInterval(avUpd,60000);setTimeout(avSync,4000)}catch(e){}},500);
 /* ========== Réglages ========== */
-const GAMEV=171;const GAMEVN=()=>'1.'+Math.max(1,GAMEV-168);
+const GAMEV=172;const GAMEVN=()=>'1.'+Math.max(1,GAMEV-168);
 const CFG={master:.9,music:.55,sfx:.6,shake:1,dmg:1,flash:1,fx:1};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('cendres_vael_cfg')||'{}'))}catch(e){}
 function cfgSave(){try{localStorage.setItem('cendres_vael_cfg',JSON.stringify(CFG))}catch(e){}}
