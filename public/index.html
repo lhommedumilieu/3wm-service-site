@@ -2661,7 +2661,7 @@ function drawPlayer(tt){
   {const fu=KCB.n>=25,bu=P.buff>0;if(fu||bu){const c=fu?(KCB.n>=50?'255,60,90':'255,120,40'):'255,215,110';cx.save();cx.globalCompositeOperation='lighter';glow(P.x,P.y+4,52+Math.sin(tt*6)*6,c,.5);cx.strokeStyle=`rgba(${c},.7)`;cx.lineWidth=2;cx.beginPath();cx.ellipse(P.x,P.y+8,30+Math.sin(tt*5)*3,12,0,0,6.283);cx.stroke();cx.restore();if(Math.random()<.45)part(P.x+rnd(-16,16),P.y+4,rnd(-10,10),rnd(-120,-60),.6,`rgb(${c})`,rnd(2,3.5))}}
   const f=P.face,lift=P.leap&&!P.leap.roll?Math.sin(Math.min(1,P.leap.t/P.leap.d)*3.14)*30:0,x=P.x,y=P.y-lift-(P.mnt&&HORSE()?30:0);
   cx.fillStyle='rgba(0,0,0,.33)';cx.beginPath();cx.ellipse(P.x+3,P.y+9,18-lift*.2,9-lift*.1,0,0,6.283);cx.fill();if(P.mnt&&HORSE()){const hm=HIMG[S.cls];if(hm&&hm.complete&&hm.naturalWidth){mountRider(hm,tt);return}mountDraw(tt)}
-  {const hi=HIMG[S.cls];if(hi&&hi.complete&&hi.naturalWidth){const sk=skinCur();if(sk.f)cx.filter=sk.f;drawHeroSprite(hi,S.cls,x,y,lift);cx.filter='none';skinFx(x,y,tt);return}}
+  {const hi=HIMG[S.cls];if(hi&&hi.complete&&hi.naturalWidth){const sk=skinCur();skinApply();if(sk.f&&SKAPP!==S.cls+':'+sk.id)cx.filter=sk.f;drawHeroSprite(hi,S.cls,x,y,lift);cx.filter='none';skinFx(x,y,tt);return}}
   cx.save();cx.translate(x,y);cx.rotate(f);cx.lineCap='round';cx.lineJoin='round';
   if(P.leap&&P.leap.roll){const k=P.leap.t/P.leap.d;cx.scale(1-Math.sin(k*3.14)*.25,1)}
   const sw=Math.sin(P.walk)*3,hurt=P.hurt>0,c=S.cls;
@@ -3971,12 +3971,12 @@ function skinCheck(){try{S.skinU=S.skinU||{};let nw=null;if((S.wt||0)>=1&&!S.ski
   if(ST&&ST.sets&&(ST.sets.equilibre||0)>=2&&!S.skinU.equilibre){S.skinU.equilibre=1;nw='equilibre'}
   if(nw){const k=SKINS.find(x=>x.id===nw);save();celebrate(VLANG==='fr'?'Nouvelle apparence':'New look',LV(k.n),VLANG==='fr'?'Carnet du héros → Apparence':'Hero’s journal → Look','#ffd27a','🎭')}}catch(e){}}
 const skinCur=()=>{const k=SKINS.find(x=>x.id===(S&&S.skin));return k&&k.ok()?k:SKINS[0]};
-function skinFx(x,y,tt){try{const k=skinCur();if(k.id==='base')return;const r=Math.random()*(LITE?1.8:1);
-  if(k.id==='cauchemar'){glow(x,y+2,40,'150,20,40',.35);if(r<.6)part(x+rnd(-16,16),y+rnd(-55,0),rnd(-10,10),rnd(-60,-25),1.1,pick(['#8a0e1c','#4a0610','#c0283a']),rnd(3,5))}
-  else if(k.id==='enfer'){for(let i=0;i<2;i++)if(Math.random()<.8)part(x+rnd(-16,16),y+rnd(-10,8),rnd(-14,14),rnd(-120,-50),.7,pick(['#ff7a1a','#ffb040','#ff3a10','#ffe060']),rnd(3,6));glow(x,y+2,46+Math.sin(tt*7)*5,'255,110,30',.3);glow(x,y-30,34,'255,160,60',.14)}
-  else if(k.id==='equilibre'){if(r<.85)part(x-12+rnd(-7,7),y+rnd(-45,4),rnd(-12,4),rnd(-100,-45),.75,pick(['#ffe9a0','#fff6d0','#ffc840']),rnd(3,5.5));if(Math.random()<.85)part(x+12+rnd(-7,7),y+rnd(-45,4),rnd(-4,12),rnd(-100,-45),.75,pick(['#b070ff','#6a20c0','#d0a0ff']),rnd(3,5.5));
-    glow(x-14,y-26,38,'255,220,140',.28);glow(x+14,y-26,38,'160,80,255',.28);
-    if(Math.random()<.18){cx.save();cx.globalCompositeOperation='lighter';cx.strokeStyle=Math.random()<.5?'rgba(255,240,180,.9)':'rgba(200,150,255,.9)';cx.lineWidth=2.6;cx.beginPath();let px=x-26,py=y-rnd(10,60);cx.moveTo(px,py);for(let i=0;i<6;i++){px+=8;py+=rnd(-9,9);cx.lineTo(px,py)}cx.stroke();cx.restore()}}}catch(e){}}
+function skinFx(x,y,tt){try{const k=skinCur();if(k.id==='base')return;const pt=SKAPP===S.cls+':'+k.id,gl=pt?(()=>{}):glow,r=Math.random()*(LITE?1.8:1)*(pt?2.4:1);
+  if(k.id==='cauchemar'){gl(x,y+2,40,'150,20,40',.35);if(r<.6)part(x+rnd(-16,16),y+rnd(-55,0),rnd(-10,10),rnd(-60,-25),1.1,pick(pt?['#7a3cff','#3a1a66','#b07aff']:['#8a0e1c','#4a0610','#c0283a']),rnd(3,5))}
+  else if(k.id==='enfer'){for(let i=0;i<2;i++)if(Math.random()<(pt?.22:.8))part(x+rnd(-16,16),y+rnd(-10,8),rnd(-14,14),rnd(-120,-50),.7,pick(['#ff7a1a','#ffb040','#ff3a10','#ffe060']),rnd(3,6));gl(x,y+2,46+Math.sin(tt*7)*5,'255,110,30',.3);gl(x,y-30,34,'255,160,60',.14)}
+  else if(k.id==='equilibre'){if(r<.85)part(x-12+rnd(-7,7),y+rnd(-45,4),rnd(-12,4),rnd(-100,-45),.75,pick(['#ffe9a0','#fff6d0','#ffc840']),rnd(3,5.5));if(Math.random()<(pt?.3:.85))part(x+12+rnd(-7,7),y+rnd(-45,4),rnd(-4,12),rnd(-100,-45),.75,pick(['#b070ff','#6a20c0','#d0a0ff']),rnd(3,5.5));
+    gl(x-14,y-26,38,'255,220,140',.28);gl(x+14,y-26,38,'160,80,255',.28);
+    if(Math.random()<(pt?.05:.18)){cx.save();cx.globalCompositeOperation='lighter';cx.strokeStyle=Math.random()<.5?'rgba(255,240,180,.9)':'rgba(200,150,255,.9)';cx.lineWidth=2.6;cx.beginPath();let px=x-26,py=y-rnd(10,60);cx.moveTo(px,py);for(let i=0;i<6;i++){px+=8;py+=rnd(-9,9);cx.lineTo(px,py)}cx.stroke();cx.restore()}}}catch(e){}}
 function openSkins(){skinCheck();let h=`<h3>🎭 ${VLANG==='fr'?'Apparence du héros':'Hero’s look'}</h3><div class="dql">`;const bt=[];
   for(const k of SKINS){const ok=k.ok(),on=skinCur().id===k.id;h+=`<div class="dq${ok?' ok':''}"><span class="ic">${ok?(on?'✔':'🎭'):'🔒'}</span><div><b>${LV(k.n)}</b><br><small>${LV(k.d)}</small></div></div>`;
     if(ok&&!on)bt.push([(VLANG==='fr'?'Porter : ':'Wear: ')+LV(k.n),()=>{S.skin=k.id;save();closeDlg();toast((VLANG==='fr'?'Apparence : ':'Look: ')+LV(k.n),'leg')}])}
@@ -3993,7 +3993,7 @@ const SQTN=[['Fer','Iron'],['Acier','Steel'],['Acier trempé','Tempered steel'],
 const SQLV=3,SQMAXT=5;
 const SQUP=t=>({or:2500*(t+1)*(t+1),fer:12*(t+1),...(t>=2?{cristal:4*(t-1)}:{})});
 const SQREC=()=>({or:3000+60*Math.max(1,S.lvl),fer:15});
-const SQM={}; /* feuilles 3D : {cw,ch,fh} par type, image sq/<type>.webp */
+const SQM={"fantassin":{"cw":178,"ch":176,"fh":0.795},"arbaletrier":{"cw":172,"ch":200,"fh":0.71},"guerisseuse":{"cw":180,"ch":168,"fh":0.613}}; /* feuilles 3D : {cw,ch,fh} par type, image sq/<type>.webp */
 const SQI={};function sqSheet(k){if(!SQM[k])return null;let im=SQI[k];if(!im){im=new Image();im.src='sq/'+k+'.webp?v='+GAMEV;SQI[k]=im}return im.complete&&im.naturalWidth?im:null}
 const SQ={u:[],key:'',qd:-1,hint:0,pr:[],off:0,warn:0};
 function sqS(){if(!S.sq)S.sq={on:1,m:[],fallen:[],cnt:0};return S.sq}
@@ -4121,6 +4121,25 @@ function sqRecruit(k){const st=sqS(),c=SQREC();if(st.m.some(m=>m.k===k)||!kCanPa
 function sqUpg(id,f){const st=sqS(),m=st.m.find(x=>x.id===id);if(!m||m[f]>=SQMAXT)return;const c=SQUP(m[f]);if(!kCanPay(c))return;kPay(c);m[f]++;save();sfx('anvil');
   const u=SQ.u.find(v=>v.m===m);if(u){const s=sqStat(m);u.hp=u.hp/u.maxhp*s.maxhp;u.maxhp=s.maxhp;u.dmg=s.dmg}
   toast(LV([`${f==='w'?'⚔':'🛡'} ${m.n} reçoit ${f==='w'?'une arme':'une armure'} : ${SQTN[m[f]][0]}`,`${f==='w'?'⚔':'🛡'} ${m.n} gets ${f==='w'?'a weapon':'armor'}: ${SQTN[m[f]][1]}`]),'leg');openSq()}
+
+/* ========== Skins peints : animations du héros par apparence (marche, arme rangée, attaque) ========== */
+const SKSPR={"chasseur_cauchemar_atk":{"n":9,"w":177,"h":200,"cx":0.384,"h0":0.97},"chasseur_cauchemar_sh":{"n":9,"w":137,"h":200,"cx":0.555,"h0":0.985},"chasseur_cauchemar_walk":{"n":9,"w":154,"h":200,"cx":0.484,"h0":0.985},"chasseur_enfer_atk":{"n":9,"w":193,"h":200,"cx":0.378,"h0":0.955},"chasseur_enfer_sh":{"n":8,"w":120,"h":200,"cx":0.658,"h0":0.97},"chasseur_enfer_walk":{"n":9,"w":133,"h":200,"cx":0.568,"h0":0.975},"chasseur_equilibre_atk":{"n":9,"w":178,"h":200,"cx":0.368,"h0":0.96},"chasseur_equilibre_sh":{"n":9,"w":123,"h":200,"cx":0.577,"h0":0.985},"chasseur_equilibre_walk":{"n":9,"w":145,"h":200,"cx":0.459,"h0":1.0},"guerrier_cauchemar_atk":{"n":9,"w":192,"h":200,"cx":0.43,"h0":0.955},"guerrier_cauchemar_sh":{"n":8,"w":141,"h":200,"cx":0.479,"h0":0.98},"guerrier_cauchemar_walk":{"n":8,"w":136,"h":200,"cx":0.522,"h0":0.985},"guerrier_enfer_atk":{"n":9,"w":179,"h":200,"cx":0.517,"h0":0.955},"guerrier_enfer_sh":{"n":9,"w":152,"h":200,"cx":0.618,"h0":0.97},"guerrier_enfer_walk":{"n":9,"w":152,"h":200,"cx":0.592,"h0":0.965},"guerrier_equilibre_atk":{"n":9,"w":184,"h":200,"cx":0.495,"h0":0.96},"guerrier_equilibre_sh":{"n":8,"w":137,"h":200,"cx":0.54,"h0":0.99},"guerrier_equilibre_walk":{"n":9,"w":140,"h":200,"cx":0.532,"h0":0.97},"magicien_cauchemar_atk":{"n":9,"w":195,"h":200,"cx":0.395,"h0":0.97},"magicien_cauchemar_sh":{"n":9,"w":116,"h":200,"cx":0.539,"h0":0.975},"magicien_cauchemar_walk":{"n":9,"w":138,"h":200,"cx":0.478,"h0":0.97},"magicien_enfer_atk":{"n":9,"w":196,"h":200,"cx":0.446,"h0":0.965},"magicien_enfer_sh":{"n":9,"w":112,"h":200,"cx":0.54,"h0":0.98},"magicien_enfer_walk":{"n":9,"w":111,"h":200,"cx":0.468,"h0":0.99},"magicien_equilibre_atk":{"n":9,"w":211,"h":200,"cx":0.417,"h0":0.97},"magicien_equilibre_sh":{"n":9,"w":118,"h":200,"cx":0.462,"h0":0.99},"magicien_equilibre_walk":{"n":9,"w":112,"h":200,"cx":0.487,"h0":0.98}};
+const SKL={},SKORIG={};let SKAPP='';
+function skFrames(key){if(SKL[key])return SKL[key];const m=SKSPR[key];if(!m)return null;const o={ok:0,f:[],r:[]};SKL[key]=o;const im=new Image();
+  im.onload=()=>{for(let i=0;i<m.n;i++){const mk=red=>{const c=document.createElement('canvas');c.width=m.w;c.height=m.h;const g=c.getContext('2d');g.drawImage(im,i*m.w,0,m.w,m.h,0,0,m.w,m.h);if(red){g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,40,30,.55)';g.fillRect(0,0,m.w,m.h)}c.complete=true;c.naturalWidth=m.w;c.naturalHeight=m.h;return c};o.f.push(mk(0));o.r.push(mk(1))}o.ok=1};
+  im.onerror=()=>{o.ok=-1};im.src='skins/'+key+'.webp?v='+GAMEV;return o}
+const skPainted=id=>['cauchemar','enfer','equilibre'].includes(id);
+function skinApply(){try{const c=S&&S.cls;if(!c)return;const id=skinCur().id,want=c+':'+(skPainted(id)?id:'base');if(want===SKAPP)return;
+  if(!SKORIG[c])SKORIG[c]={w:HWALK[c],wr:HWRED[c],wm:HWMETA[c],a:HATK[c],ar:HARED[c],am:HAMETA[c],af:HAFR[c],s:HSH[c],sr:HSHR[c],sm:HSMETA[c]};
+  const O=SKORIG[c];
+  if(!skPainted(id)){HWALK[c]=O.w;HWRED[c]=O.wr;HWMETA[c]=O.wm;HATK[c]=O.a;HARED[c]=O.ar;HAMETA[c]=O.am;HAFR[c]=O.af;HSH[c]=O.s;HSHR[c]=O.sr;HSMETA[c]=O.sm;SKAPP=want;return}
+  const b=c+'_'+id+'_',W=skFrames(b+'walk'),A=skFrames(b+'atk'),Sh=skFrames(b+'sh');
+  if([W,A,Sh].some(x=>x&&x.ok===0))return; /* encore en chargement : on garde l'ancien en attendant */
+  const mt=k=>SKSPR[b+k];
+  if(W&&W.ok>0){HWALK[c]=W.f;HWRED[c]=W.r;HWMETA[c]={h0:1,cx:mt('walk').cx,by:0}}else{HWALK[c]=O.w;HWRED[c]=O.wr;HWMETA[c]=O.wm}
+  if(A&&A.ok>0){HATK[c]=A.f;HARED[c]=A.r;HAMETA[c]={h0:mt('atk').h0,cx:mt('atk').cx,by:0};HAFR[c]=A.f.map((_,i)=>i).slice(1)}else{HATK[c]=O.a;HARED[c]=O.ar;HAMETA[c]=O.am;HAFR[c]=O.af}
+  if(Sh&&Sh.ok>0){HSH[c]=Sh.f;HSHR[c]=Sh.r;HSMETA[c]={h0:1,cx:mt('sh').cx,by:0}}else if(W&&W.ok>0){HSH[c]=W.f;HSHR[c]=W.r;HSMETA[c]=HWMETA[c]}else{HSH[c]=O.s;HSHR[c]=O.sr;HSMETA[c]=O.sm}
+  SKAPP=want}catch(e){}}
 
 function talk(n){if(n.passeur){talkPasseur(n);return}
   const all=Object.keys(QUESTS),ready=all.find(id=>qTo(QUESTS[id])===n.id&&qs(id)==='r'),av=all.find(id=>QUESTS[id].giver===n.id&&qs(id)==='dispo'),act=all.find(id=>QUESTS[id].giver===n.id&&qs(id)==='a');
@@ -7350,7 +7369,7 @@ async function openAvent(){if(!avOn())return;await avSync();const d=avDay(),C=av
 function avUpd(){const b=$('bAvent');if(!b)return;b.hidden=!avOn();const dt=$('avDot');if(dt)dt.hidden=avDone()}
 setTimeout(()=>{try{const b=$('bAvent');if(b)b.onclick=()=>openAvent();avUpd();setInterval(avUpd,60000);setTimeout(avSync,4000)}catch(e){}},500);
 /* ========== Réglages ========== */
-const GAMEV=167;
+const GAMEV=169;
 const CFG={master:.9,music:.55,sfx:.6,shake:1,dmg:1,flash:1,fx:1};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('cendres_vael_cfg')||'{}'))}catch(e){}
 function cfgSave(){try{localStorage.setItem('cendres_vael_cfg',JSON.stringify(CFG))}catch(e){}}
