@@ -1,4 +1,4 @@
-// Serveur multijoueur de Cendres de Vael : relie les joueurs d'une même partie (2 à 4).
+// Serveur multijoueur de Cendres de Vael : parties en coopération (2 à 4) et monde partagé (régions de 20 joueurs).
 const { WebSocketServer } = require('ws');
 const fs = require('fs'), path = require('path');
 const SAVES = path.join(__dirname, 'saves'); fs.mkdirSync(SAVES, { recursive: true });
@@ -22,12 +22,65 @@ function leave(ws) {
   if (room.host === ws.id) { room.host = room.members.keys().next().value; for (const w of room.members.values()) send(w, { t: 'host', id: room.host }); }
 }
 
+
+// ===== Monde partagé : chaque région est découpée en instances de 20 joueurs max =====
+const WMAX = 20;
+const zones = new Map();   // zone -> Map(numéro d'instance -> Map(id -> ws))
+const byUid = new Map();   // identifiant joueur -> ws (pour les amis et invitations)
+const okUid = u => /^[a-z0-9]{8,16}$/.test(String(u || ''));
+const winfo = ws => ({ id: ws.id, name: ws.name, cls: ws.cls, l: ws.wl | 0, u: ws.uid });
+function winst(ws) { const z = zones.get(ws.wz); return z ? z.get(ws.wi) : null; }
+function wothers(ws, m) { const I = winst(ws); if (!I) return; for (const [id, w] of I) if (id !== ws.id) send(w, m); }
+function wleave(ws) {
+  const z = zones.get(ws.wz); if (!z) { ws.wz = null; return; }
+  const I = z.get(ws.wi); if (I) { I.delete(ws.id); for (const w of I.values()) send(w, { t: 'w-', id: ws.id }); if (!I.size) z.delete(ws.wi); }
+  if (!z.size) zones.delete(ws.wz); ws.wz = null; ws.wi = 0;
+}
+function wjoin(ws, zone, pref) {
+  if (ws.wz) wleave(ws);
+  let z = zones.get(zone); if (!z) { z = new Map(); zones.set(zone, z); }
+  let pick = 0;
+  // d'abord l'instance d'un ami (s'il reste de la place), sinon la plus remplie qui n'est pas pleine
+  for (const u of (Array.isArray(pref) ? pref.slice(0, 50) : [])) { const f = byUid.get(u); if (f && f.wz === zone && z.get(f.wi) && z.get(f.wi).size < WMAX) { pick = f.wi; break; } }
+  if (!pick) { let best = -1; for (const [n, I] of z) if (I.size < WMAX && I.size > best) { best = I.size; pick = n; } }
+  if (!pick) { pick = 1; while (z.has(pick)) pick++; z.set(pick, new Map()); }
+  const I = z.get(pick); I.set(ws.id, ws); ws.wz = zone; ws.wi = pick;
+  send(ws, { t: 'w-joined', z: zone, i: pick, id: ws.id, peers: [...I.values()].filter(w => w !== ws).map(winfo) });
+  for (const w of I.values()) if (w !== ws) send(w, { t: 'w+', ...winfo(ws) });
+}
+function world(ws, m) {
+  if (m.t === 'w-hello') {
+    ws.name = clean(m.n); ws.cls = ['guerrier', 'magicien', 'chasseur'].includes(m.cls) ? m.cls : 'guerrier'; ws.wl = Math.max(1, Math.min(999, m.l | 0));
+    if (okUid(m.u)) { const old = byUid.get(m.u); if (old && old !== ws) { if (old.wz) wleave(old); old.uid = null; } ws.uid = m.u; byUid.set(m.u, ws); }
+    return send(ws, { t: 'w-hi', id: ws.id });
+  }
+  if (!ws.uid) return;
+  if (m.t === 'w-join') { const zone = String(m.z || '').slice(0, 40); if (!/^w:[a-z0-9_]+$/.test(zone)) return; ws.wl = Math.max(1, Math.min(999, m.l | 0)) || ws.wl; return wjoin(ws, zone, m.pref); }
+  if (m.t === 'w-leave') return wleave(ws);
+  if (m.t === 'w-st') { if (!ws.wz) return; m.id = ws.id; ws.wl = m.l | 0 || ws.wl; return wothers(ws, m); }
+  if (m.t === 'w-chat') { if (!ws.wz) return; const now = Date.now(); if (now - (ws.lastChat || 0) < 1000) return; ws.lastChat = now;
+    return wothers(ws, { t: 'w-chat', id: ws.id, m: String(m.m || '').slice(0, 120) }); }
+  if (m.t === 'w-emo') { if (!ws.wz) return; return wothers(ws, { t: 'w-emo', id: ws.id, e: String(m.e || '').slice(0, 8) }); }
+  if (m.t === 'w-fon') { // amis en ligne
+    const on = {}; for (const u of (Array.isArray(m.u) ? m.u.slice(0, 100) : [])) { const w = byUid.get(u); if (w && w.readyState === 1) on[u] = { z: w.wz || '', i: w.wi || 0, n: w.name, l: w.wl | 0, cls: w.cls }; }
+    return send(ws, { t: 'w-fon', on });
+  }
+  // messages adressés à un joueur : inspecter, demande d'ami, invitation de groupe
+  if (['w-insp', 'w-inspR', 'w-fr', 'w-frok', 'w-frno', 'w-inv', 'w-invno'].includes(m.t)) {
+    let w = null; if (m.to) { const I = winst(ws); w = I && I.get(m.to); } if (!w && okUid(m.tu)) w = byUid.get(m.tu);
+    if (!w || w === ws) return send(ws, { t: 'w-gone', what: m.t });
+    m.id = ws.id; m.fu = ws.uid; m.fn = ws.name; m.fc = ws.cls; delete m.to; delete m.tu;
+    const s = JSON.stringify(m); if (s.length > 20000) return; return send(w, m);
+  }
+}
+
 wss.on('connection', ws => {
   ws.id = nextId++; ws.alive = true; ws.msgs = 0;
   ws.on('pong', () => { ws.alive = true; });
   ws.on('message', raw => {
     if (++ws.msgs > 60) return; // anti-spam : 60 messages / seconde max
     let m; try { m = JSON.parse(raw); } catch { return; }
+    if (typeof m.t === 'string' && m.t.startsWith('w-')) return world(ws, m);
     if (m.t === 'create' || m.t === 'join') {
       if (ws.room) leave(ws);
       ws.name = clean(m.name); ws.cls = ['guerrier', 'magicien', 'chasseur'].includes(m.cls) ? m.cls : 'guerrier';
@@ -58,7 +111,7 @@ wss.on('connection', ws => {
     if (m.to) { const w = room.members.get(m.to); if (w) send(w, m); return; }
     others(room, ws.id, m);
   });
-  ws.on('close', () => leave(ws));
+  ws.on('close', () => { leave(ws); if (ws.wz) wleave(ws); if (ws.uid && byUid.get(ws.uid) === ws) byUid.delete(ws.uid); });
 });
 
 setInterval(() => { for (const ws of wss.clients) { ws.msgs = 0; } }, 1000);
