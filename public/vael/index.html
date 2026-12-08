@@ -1318,6 +1318,7 @@ function makeEnemy(t,x,y,o={}){if(o&&o.elite&&!o.chief&&typeof R!=='undefined'&&
   const e={t,b,x,y,r:b.r,maxhp:mHP(L)*b.hp*m.hp,dmg:mDMG(L)*b.dmg*m.dmg,spd:b.spd*m.spd*rnd(.9,1.1),
     cd:rnd(.3,1.2),wind:0,wk:null,slow:0,flash:0,kbx:0,kby:0,bcd:0,ph:rnd(0,6),col:b.col};
   if(o.elite){const a=o.elite;e.elite=a;e.r*=1.35;e.maxhp*=2.6*(a.hp||1);e.dmg*=1.4*(a.dmg||1);e.spd*=(a.spd||1);e.name=pick(ELITE_NAMES)+' · '+a.n}
+  if(R&&(R.mode==='world'||R.mode==='dungeon')){const fl=powFloor(0)*Math.sqrt(b.hp||1)*(o.elite?1.8*Math.sqrt(o.elite.hp||1):1);if(e.maxhp<fl)e.maxhp=fl}
   if(typeof NET!=='undefined'&&NET.room&&R&&(R.mode==='world'||R.mode==='dungeon')){const n=peersHere().length;if(n)e.maxhp*=1+.6*n}
   e.L=L;e.hp=e.maxhp;e.nid=(typeof NET!=='undefined'?NET.id||0:0)+':'+(typeof NET!=='undefined'?++NET.ec:Math.random());pushOut(e);E.push(e);return e;
 }
@@ -1343,7 +1344,11 @@ function idleWander(e,dt){if(e.fixed&&MAP.kind==='dungeon'&&Math.random()<.3)ret
   const dx=e.tx-e.x,dy=e.ty-e.y,L=Math.hypot(dx,dy);if(L<4||e.wt<0){e.tx=null;e.wt=rnd(1.5,4.5);return}
   const v=e.spd*.32*dt;const ox=e.x,oy=e.y;e.x+=dx/L*v;e.y+=dy/L*v;pushOut(e);if(Math.hypot(e.x-ox,e.y-oy)<v*.3){e.tx=null;e.wt=rnd(1,3)}}
 function bossPower(e){e._bs=1;if(e.remote)return;const L0=e.L||1,L1=Math.min(80,L0+4,Math.max(L0,(S.lvl||1)+2)),f=e.hp/(e.maxhp||1);
-  const kh=mHP(L1)/mHP(L0)*2.2,kd=mDMG(L1)/mDMG(L0)*1.3;e.maxhp*=kh;e.hp=e.maxhp*f;e.dmg*=kd;e.L=L1}
+  const kh=mHP(L1)/mHP(L0)*2.2,kd=((S.wt||0)>=2?Math.max(1,mDMG(L1)/mDMG(L0)):mDMG(L1)/mDMG(L0))*1.3;e.maxhp*=kh;e.dmg*=kd;e.L=L1;
+  if(R&&(R.mode==='world'||R.mode==='dungeon')){const fl=powFloor(1);if(e.maxhp<fl)e.maxhp=fl}e.hp=e.maxhp*f}
+/* Équilibrage v1.14 : la vie des monstres du monde suit la puissance du héros (évite les boss tués en un coup) */
+const PFM=[.35,.8,1.5],PFB=[25,40,60];
+function powFloor(boss){try{if(!ST||!S)return 0;const pp=powerOf(ST),w=Math.min(2,S.wt||0);return pp*(boss?PFB[w]:PFM[w])}catch(e){return 0}}
 function updEnemy(e,dt){if(e.boss&&!e._bs)bossPower(e);
   if(e.boss&&!e._cpre&&e.idle&&Math.hypot(P.x-e.x,P.y-e.y)<1500){e._cpre=1;try{const k=mobKey(e);if(k&&k.startsWith('b_'))cinePrep(k.slice(2))}catch(_){}}
   if(R.mode==='world'&&inSafe(P.x,P.y)&&!e.raid&&!P.guard){e.wind=0;e.charge=0;if(e.flash>0)e.flash-=dt;if(e.slow>0)e.slow-=dt;return}
@@ -3673,7 +3678,10 @@ function trackQ(){let id=S.track;if(!id||!S.q[id]||S.q[id].s==='d')id=Object.key
 function toward(m,x,y){if(!R||R.mode!=='world')return null;if(m===MAP.wid)return{x,y};const h=nextHop(MAP.wid,m);return h?FEAT.find(f=>f.type==='pass'&&f.to===h)||null:null}
 function npcPos(id){if(id&&id.startsWith('hv_')){const w=Object.keys(HAMDEF).find(k=>id.startsWith('hv_'+k)),i=+id[3+w.length],h=HAMDEF[w][i];return toward(w,h.x+(id.endsWith('a')?-60:95),h.y+(id.endsWith('a')?70:-70))}const d=NPCDEF.find(n=>n.id===id),c=WORLDS[d.m].vil;return toward(d.m,c.x+d.dx,c.y+d.dy)}
 function questTarget(){
-  if(R&&(R.mode==='rift'||R.mode==='dungeon')){const pf=FEAT.find(f=>f.type==='portal'&&(R.mode==='rift'?f.rift:f.t0));return pf&&(!pf.t0||performance.now()>pf.t0)?{x:pf.x,y:pf.y}:null}
+  if(R&&(R.mode==='rift'||R.mode==='dungeon')){const pf=FEAT.find(f=>f.type==='portal'&&(R.mode==='rift'?f.rift:f.t0));if(pf&&(!pf.t0||performance.now()>pf.t0))return{x:pf.x,y:pf.y};
+    if(R.boss&&!R.boss.dead)return{x:R.boss.x,y:R.boss.y};
+    if(R.mode==='rift'&&!R.bossDead){const T=R._ct||(R._ct={t:0,e:null});const now=performance.now();if(now-T.t>700||!T.e||T.e.dead){T.t=now;let bd=1e18,be=null;for(const e of E)if(!e.dead&&!e.remote){const d=(e.x-P.x)**2+(e.y-P.y)**2;if(d<bd){bd=d;be=e}}T.e=be}return T.e?{x:T.e.x,y:T.e.y}:null}
+    return null}
   if(!R||R.mode!=='world')return null;
   const id=trackQ();
   if(!id){const av=Object.keys(QUESTS).find(k=>!QUESTS[k].hv&&qs(k)==='dispo');return av?npcPos(QUESTS[av].giver):null}
@@ -7691,7 +7699,7 @@ async function openAvent(){if(!avOn())return;await avSync();const d=avDay(),C=av
 function avUpd(){const b=$('bAvent');if(!b)return;b.hidden=!avOn();const dt=$('avDot');if(dt)dt.hidden=avDone()}
 setTimeout(()=>{try{const b=$('bAvent');if(b)b.onclick=()=>openAvent();avUpd();setInterval(avUpd,60000);setTimeout(avSync,4000)}catch(e){}},500);
 /* ========== Réglages ========== */
-const GAMEV=181;const GAMEVN=()=>'1.'+Math.max(1,GAMEV-168);
+const GAMEV=182;const GAMEVN=()=>'1.'+Math.max(1,GAMEV-168);
 const CFG={master:.9,music:.55,sfx:.6,shake:1,dmg:1,flash:1,fx:1,narr:1,narrSub:0};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('cendres_vael_cfg')||'{}'))}catch(e){}
 function cfgSave(){try{localStorage.setItem('cendres_vael_cfg',JSON.stringify(CFG))}catch(e){}}
