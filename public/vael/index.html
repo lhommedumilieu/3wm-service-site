@@ -2890,15 +2890,15 @@ function sbPlay(k,v){sbLoad();const b=SBUF.b[k];if(!b)return false;try{const c=A
 let FLK=-1;function flImgUpd(){const k=[0,1,1,2,3,3,4][Math.min(6,(S&&S.flLv)|0)];if(k===FLK)return;FLK=k;const a=$('flImg'),b=$('mflImg');if(a)a.src=FLI.v[k];if(b)b.src=FLI.m[k]}
 
 /* ===== Mise à jour automatique (site + appli Android) ===== */
-const UPD={last:0,shown:0};
-function updCheck(force){try{if(location.protocol!=='https:'||!/\/vael\/?/.test(location.pathname))return;const n=Date.now();if(!force&&n-UPD.last<10*60*1000)return;UPD.last=n;
-  fetch('./index.html?u='+n,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const GAMEV=(\d+);/.exec(t);if(!m||+m[1]<=GAMEV||UPD.shown)return;UPD.shown=1;
+const UPD={last:0,shown:0},SWN=188;
+function updCheck(force){try{if(location.protocol!=='https:'||!/\/vael\/?/.test(location.pathname))return;const n=Date.now();if(!force&&n-UPD.last<60*1000)return;UPD.last=n;
+  fetch('./sw.js?u='+n,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const w=/const V='vael-v(\d+)'/.exec(t),m=w?[0,+w[1]-2]:null;if(!m||m[1]<=GAMEV||+w[1]<=SWN||UPD.shown)return;UPD.shown=1;
     const go=()=>{try{save()}catch(e){}const fin=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(g=>g&&g.update()).catch(()=>{}).finally(()=>setTimeout(fin,400));else fin()};
     if(!R){go();return}
     const b=document.createElement('button');b.id='updB';b.textContent='⬇ Nouvelle version 1.'+Math.max(1,(+m[1])-168)+' — toucher pour mettre à jour';
     b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 8px);z-index:70;padding:9px 14px;border-radius:20px;border:1px solid #e8c070;background:#1a120ce8;color:#ffe9b8;font:600 13px system-ui,sans-serif;box-shadow:0 4px 14px #000a';
     b.onclick=go;document.body.appendChild(b)}).catch(()=>{})}catch(e){}}
-addEventListener('load',()=>setTimeout(()=>updCheck(1),4000));
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>updCheck(1),300));else setTimeout(()=>updCheck(1),300);addEventListener('load',()=>setTimeout(()=>{UPD.last=0;updCheck(1)},3000));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck(0)});
 setInterval(()=>updCheck(0),30*60*1000);
 const CEL={q:[],on:0};
@@ -7799,7 +7799,7 @@ async function openAvent(){if(!avOn())return;await avSync();const d=avDay(),C=av
 function avUpd(){const b=$('bAvent');if(!b)return;b.hidden=!avOn();const dt=$('avDot');if(dt)dt.hidden=avDone()}
 setTimeout(()=>{try{const b=$('bAvent');if(b)b.onclick=()=>openAvent();avUpd();setInterval(avUpd,60000);setTimeout(avSync,4000)}catch(e){}},500);
 /* ========== Réglages ========== */
-const GAMEV=185;const GAMEVN=()=>'1.'+Math.max(1,GAMEV-168);
+const GAMEV=186;const GAMEVN=()=>'1.'+Math.max(1,GAMEV-168);
 const CFG={master:.9,music:.55,sfx:.6,shake:1,dmg:1,flash:1,fx:1,narr:1,narrSub:0,vib:1};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('cendres_vael_cfg')||'{}'))}catch(e){}
 function cfgSave(){try{localStorage.setItem('cendres_vael_cfg',JSON.stringify(CFG))}catch(e){}}
