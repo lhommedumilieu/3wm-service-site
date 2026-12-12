@@ -2949,7 +2949,7 @@ function sbPlay(k,v){sbLoad();const b=SBUF.b[k];if(!b)return false;try{const c=A
 let FLK=-1;function flImgUpd(){const k=[0,1,1,2,3,3,4][Math.min(6,(S&&S.flLv)|0)];if(k===FLK)return;FLK=k;const a=$('flImg'),b=$('mflImg');if(a)a.src=FLI.v[k];if(b)b.src=FLI.m[k]}
 
 /* ===== Mise à jour automatique (site + appli Android) ===== */
-const UPD={last:0,shown:0},SWN=192;
+const UPD={last:0,shown:0},SWN=193;
 function updCheck(force){try{if(location.protocol!=='https:'||!/\/vael\/?/.test(location.pathname))return;const n=Date.now();if(!force&&n-UPD.last<60*1000)return;UPD.last=n;
   fetch('./sw.js?u='+n,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const w=/const V='vael-v(\d+)'/.exec(t),m=w?[0,+w[1]-2]:null;if(!m||m[1]<=GAMEV||+w[1]<=SWN||UPD.shown)return;UPD.shown=1;
     const go=()=>{try{save()}catch(e){}const fin=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(g=>g&&g.update()).catch(()=>{}).finally(()=>setTimeout(fin,400));else fin()};
@@ -3187,7 +3187,7 @@ function mEmb(on){let m=document.getElementById('mEmb');if(!on){if(m)m.hidden=tr
 /* ========== L'Arsenal des Cendres (équipement) ========== */
 {let UIH=null;const SEL='#title button,#title summary,#sheet button,#modal button,#dlg button';
   document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest&&e.target.closest(SEL);if(b&&b!==UIH&&!b.disabled){UIH=b;sfx('uiHov')}else if(!b)UIH=null},true);
-  document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest(SEL);if(!b||b.disabled||b.matches('.tab,[data-sacf]'))return;sfx('uiAnv')},true)}
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest(SEL);if(!b||b.disabled||b.matches('.tab,[data-sacf]'))return;sfx('uiAnv')},true)}
 let ARSB=null,ARSL=0,SACF='all';
 function htmlArsenal(st){const FR=VLANG==='fr',hasMain=!!(S.eq.main||S.inv.some(x=>x.slot==='main'));
   const L=[['casque',FR?'Casque':'Helm'],['torse',FR?'Armure':'Armor'],['gants',FR?'Gantelets':'Gauntlets'],['bottes',FR?'Bottes':'Boots']],Rt=[['arme',FR?'Arme':'Weapon'],...(hasMain?[['main',FR?'Main gauche':'Off-hand']]:[]),['amulette',FR?'Amulette':'Amulet'],['anneau',FR?'Anneau':'Ring']];
@@ -4656,8 +4656,8 @@ const NEWSK='cendres_vael_news',NEWSV='122';
 function newsShow(n=0){try{if(localStorage.getItem(NEWSK)===NEWSV)return;if(!S||(S.lvl|0)<5){localStorage.setItem(NEWSK,NEWSV);return}}catch(e){return}
   if(DLG||!$('dlg').hidden||(typeof R!=='undefined'&&R&&R.mode!=='world')){if(n<20)setTimeout(()=>newsShow(n+1),3000);return}
   const fr=VLANG==='fr';try{localStorage.setItem(NEWSK,NEWSV)}catch(e){}
-  openDlg(fr?`<h3>Nouveautés de la version 1.22</h3><ul class="news"><li><b>Mode Tourment</b> : la difficulté au-dessus de l’Enfer, avec son propre arbre de talents.</li><li><b>Failles par palier</b> : les paliers se débloquent avec votre niveau puis votre Parangon.</li><li><b>Cartes refaites</b> : rivières, lacs, ponts, falaises et villages en flammes.</li><li><b>Équipement</b> : les armures donnent défense et régénération, les armes donnent les dégâts et de nouveaux bonus de compétences. Les dégâts très élevés ont été rééquilibrés.</li></ul>`
-    :`<h3>What’s new in version 1.22</h3><ul class="news"><li><b>Torment mode</b>: the difficulty above Inferno, with its own talent tree.</li><li><b>Rift tiers</b>: tiers unlock with your level, then your Paragon.</li><li><b>Remade maps</b>: rivers, lakes, bridges, cliffs and burning villages.</li><li><b>Gear</b>: armor gives defense and regeneration, weapons give damage and new skill bonuses. Very high damage has been rebalanced.</li></ul>`,
+  openDlg(fr?`<h3>Nouveautés de la mise à jour</h3><ul class="news"><li><b>Mode Tourment</b> : la difficulté au-dessus de l’Enfer, avec son propre arbre de talents.</li><li><b>Failles par palier</b> : les paliers se débloquent avec votre niveau puis votre Parangon.</li><li><b>Cartes refaites</b> : rivières, lacs, ponts, falaises et villages en flammes.</li><li><b>Équipement</b> : les armures donnent défense et régénération, les armes donnent les dégâts et de nouveaux bonus de compétences. Les dégâts très élevés ont été rééquilibrés.</li></ul>`
+    :`<h3>What’s new in this update</h3><ul class="news"><li><b>Torment mode</b>: the difficulty above Inferno, with its own talent tree.</li><li><b>Rift tiers</b>: tiers unlock with your level, then your Paragon.</li><li><b>Remade maps</b>: rivers, lakes, bridges, cliffs and burning villages.</li><li><b>Gear</b>: armor gives defense and regeneration, weapons give damage and new skill bonuses. Very high damage has been rebalanced.</li></ul>`,
     [['OK',closeDlg]])}
 function enterWorld(wid,x,y){
   try{torInit()}catch(e){}
@@ -4944,7 +4944,7 @@ const RELIEF={
 function rlSmooth(P,step){const o=[];for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)],L=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]),n=Math.max(2,Math.ceil(L/step));
   for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t;o.push([.5*((2*p1[0])+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),.5*((2*p1[1])+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)])}}o.push(P[P.length-1]);return o}
 function rlMeander(rd,amp){const o=[rd[0]];for(let i=1;i<rd.length;i++){const a=rd[i-1],b=rd[i],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<500){o.push(b);continue}
-  const nx=-dy/L,ny=dx/L,n=Math.ceil(L/260),s1=rnd(-1,1),s2=rnd(-.5,.5),A=Math.min(amp,L*.12);for(let k=1;k<n;k++){const t=k/n,off=A*(s1*Math.sin(Math.PI*t)+s2*Math.sin(3*Math.PI*t));o.push([a[0]+dx*t+nx*off,a[1]+dy*t+ny*off])}o.push(b)}return rlSmooth(o,90)}
+  const nx=-dy/L,ny=dx/L,n=Math.ceil(L/260),s1=rnd(-1,1),s2=rnd(-.5,.5),A=Math.min(amp,L*.12);for(let k=1;k<n;k++){const t=k/n,px=a[0]+dx*t,py=a[1]+dy*t;let fd=clamp((Math.hypot(px-VIL.x,py-VIL.y)-SAFE-120)/450,0,1);for(const h of HAMDEF[MAP.wid]||[])fd=Math.min(fd,clamp((Math.hypot(px-h.x,py-h.y)-420)/350,0,1));const off=fd*A*(s1*Math.sin(Math.PI*t)+s2*Math.sin(3*Math.PI*t));o.push([px+nx*off,py+ny*off])}o.push(b)}return rlSmooth(o,90)}
 function rlInWater(x,y,m=0){for(const w of WATERS){if(w.kind==='lake'){if(x<w.bx0-m||x>w.bx1+m||y<w.by0-m||y>w.by1+m)continue;if(rlPoly(w.poly,x,y)||rlSegD(w.poly,x,y,true)<m)return true}
   else{if(x<w.bx0-m||x>w.bx1+m||y<w.by0-m||y>w.by1+m)continue;if(rlSegD(w.pts,x,y)<w.w/2+m)return true}}return false}
 function rlSegD(P,x,y,close){let best=1e9;const n=P.length;for(let i=0;i<(close?n:n-1);i++){const a=P[i],b=P[(i+1)%n],dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy||1,t=clamp(((x-a[0])*dx+(y-a[1])*dy)/l2,0,1),d=Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t);if(d<best)best=d}return best}
@@ -4981,16 +4981,30 @@ function relief(wid){WATERS=[];BRIDGES=[];let C=RELIEF[wid];if(!C)return;WATERS.
   for(const l of C.loops||[])ROADS.push(l.map(p=>[p[0],p[1]]));
   if(C.meander)ROADS=ROADS.map(rd=>rlMeander(rd,C.meander));
   const RW=95;
-  for(const rv of C.rivers||[]){const P=rlSmooth(rv.pts,60);let seg=[];const flush=()=>{let L=0;for(let q=1;q<seg.length;q++)L+=Math.hypot(seg[q][0]-seg[q-1][0],seg[q][1]-seg[q-1][1]);if(seg.length>1&&L>420)WATERS.push(rlBox({kind:'river',pts:seg,w:rv.w},seg));seg=[]};
-    for(let i=0;i<P.length;i++){const[x,y]=P[i],onR=nearRoad(x,y,RW+rv.w*.25);if(onR){if(seg.length){seg.push([x,y]);flush();const q=P[Math.min(P.length-1,i+1)];let j=i;while(j<P.length&&nearRoad(P[j][0],P[j][1],RW+rv.w*.25))j++;const m=P[Math.floor((i+j)/2)]||P[i],nx=(P[Math.min(P.length-1,j)][0]-P[i][0]),ny=(P[Math.min(P.length-1,j)][1]-P[i][1]);BRIDGES.push({x:m[0],y:m[1],a:Math.atan2(ny,nx),w:rv.w+70,l:Math.max(160,Math.hypot(nx,ny)+40)});i=j-1;seg=[P[Math.max(0,j-1)]]}continue}
-      if(!rlKeep(x,y,rv.w*.5)){flush();continue}seg.push([x,y])}flush()}
-  for(const[lx,ly,lr]of C.lakes||[]){const poly=[],ph=rnd(0,6);for(let k=0;k<120;k++){const a=k/120*6.283,r=lr*(1+.16*Math.sin(a*3+ph)+.09*Math.sin(a*5+ph*2)+.04*Math.sin(a*9+ph*3));poly.push([lx+Math.cos(a)*r,ly+Math.sin(a)*r*.8])}WATERS.push(rlBox({kind:'lake',poly,x:lx,y:ly},poly))}
+  const PONDS=[];for(const rv of C.rivers||[]){const P=rlSmooth(rv.pts,60);const segs=[];let seg=[];for(const q of P){if(!rlKeep(q[0],q[1],rv.w*.5)){if(seg.length)segs.push(seg);seg=[];continue}seg.push(q)}if(seg.length)segs.push(seg);
+    let S0=null,L0=0;for(const g of segs){let L=0;for(let q=1;q<g.length;q++)L+=Math.hypot(g[q][0]-g[q-1][0],g[q][1]-g[q-1][1]);if(L>L0){L0=L;S0=g}}if(!S0||L0<700)continue;
+    const inM=q=>q[0]>60&&q[0]<WS-60&&q[1]>60&&q[1]<WS-60;while(S0.length>8&&inM(S0[0])&&nearRoad(S0[0][0],S0[0][1],rv.w/2+230))S0.shift();while(S0.length>8&&inM(S0[S0.length-1])&&nearRoad(S0[S0.length-1][0],S0[S0.length-1][1],rv.w/2+230))S0.pop();
+    ROADS=ROADS.map(rd=>{let ch=0;const o=rd.map((q,qi)=>{if(qi===0||qi===rd.length-1)return q;let bi=-1,bd=1e9;for(let k=0;k<S0.length;k++){const d=Math.hypot(S0[k][0]-q[0],S0[k][1]-q[1]);if(d<bd){bd=d;bi=k}}const need=rv.w/2+80;if(bd>=need)return q;
+      const a=S0[Math.max(0,bi-1)],b=S0[Math.min(S0.length-1,bi+1)],vx=b[0]-a[0],vy=b[1]-a[1],vl=Math.hypot(vx,vy)||1,ra=rd[qi-1],rb=rd[qi+1],rx=rb[0]-ra[0],ry=rb[1]-ra[1],rl=Math.hypot(rx,ry)||1;if(Math.abs(vx*ry-vy*rx)/(vl*rl)>.55)return q;
+      let nx=-vy/vl,ny=vx/vl;if((q[0]-S0[bi][0])*nx+(q[1]-S0[bi][1])*ny<0){nx=-nx;ny=-ny}ch=1;return[S0[bi][0]+nx*need,S0[bi][1]+ny*need]});return ch?rlSmooth(o,90):rd});
+    const W=rlBox({kind:'river',pts:S0,w:rv.w},S0);WATERS.push(W);
+    for(const e of[0,1]){const n=S0.length,q=e?S0[n-1]:S0[0],q2=e?S0[n-4]:S0[3];if(!inM(q))continue;const dx=q[0]-q2[0],dy=q[1]-q2[1],dl=Math.hypot(dx,dy)||1;for(const r of[Math.max(150,rv.w*1.25),Math.max(120,rv.w)]){const cx=q[0]+dx/dl*r*.45,cy=q[1]+dy/dl*r*.45;if(cx<r+60||cy<r+60||cx>WS-r-60||cy>WS-r-60||nearRoad(cx,cy,r+90)||!rlKeep(cx,cy,r))continue;PONDS.push([cx,cy,r]);break}}
+    const XS=[];for(let q=1;q<S0.length;q++){const a=S0[q-1],b=S0[q];for(const rd of ROADS)for(let k=1;k<rd.length;k++){const c=rd[k-1],d=rd[k],r1=b[0]-a[0],r2=b[1]-a[1],s1=d[0]-c[0],s2=d[1]-c[1],den=r1*s2-r2*s1;if(Math.abs(den)<1e-6)continue;
+      const t=((c[0]-a[0])*s2-(c[1]-a[1])*s1)/den,u=((c[0]-a[0])*r2-(c[1]-a[1])*r1)/den;if(t<0||t>1||u<0||u>1)continue;const x=a[0]+r1*t,y=a[1]+r2*t;if(XS.some(B=>Math.hypot(B.x-x,B.y-y)<60))continue;XS.push({x,y,ar:Math.atan2(s2,s1),av:Math.atan2(r2,r1)})}}
+    const used=new Set();for(let q=0;q<XS.length;q++){if(used.has(q))continue;const G=[XS[q]];used.add(q);for(let k=q+1;k<XS.length;k++)if(!used.has(k)&&G.some(g=>Math.hypot(g.x-XS[k].x,g.y-XS[k].y)<300)){G.push(XS[k]);used.add(k);k=q}
+      if(G.length===1){const g=G[0],sn=Math.max(.3,Math.abs(Math.sin(g.ar-g.av)));BRIDGES.push({x:g.x,y:g.y,a:g.ar,w:rv.w,l:(rv.w+70)/sn+30,d:112});continue}
+      const cx=G.reduce((m,g)=>m+g.x,0)/G.length,cy=G.reduce((m,g)=>m+g.y,0)/G.length,av=G[0].av,ux=Math.cos(av),uy=Math.sin(av);let lo=1e9,hi=-1e9;for(const g of G){const t=(g.x-cx)*ux+(g.y-cy)*uy,sn=Math.max(.3,Math.abs(Math.sin(g.ar-g.av))),hf=Math.min(320,(rv.w/2+40)*Math.sqrt(1-sn*sn)/sn+56);lo=Math.min(lo,t-hf);hi=Math.max(hi,t+hf)}
+      const mid=(lo+hi)/2;BRIDGES.push({x:cx+ux*mid,y:cy+uy*mid,a:av+Math.PI/2,w:rv.w,l:rv.w+90,d:hi-lo})}}
+  {const onB=(x,y)=>BRIDGES.some(B=>{const dx=x-B.x,dy=y-B.y,u=dx*Math.cos(B.a)+dy*Math.sin(B.a),v=-dx*Math.sin(B.a)+dy*Math.cos(B.a);return Math.abs(u)<B.l/2+15&&Math.abs(v)<B.d/2+15}),wet=(x,y)=>WATERS.some(o=>o.kind==='river'&&rlSegD(o.pts,x,y)<o.w/2+4);
+    for(const rd of ROADS){const S=[];for(let k=1;k<rd.length;k++){const a=rd[k-1],c=rd[k],L=Math.hypot(c[0]-a[0],c[1]-a[1]);for(let t=0;t<L;t+=16)S.push([a[0]+(c[0]-a[0])*t/L,a[1]+(c[1]-a[1])*t/L,Math.atan2(c[1]-a[1],c[0]-a[0])])}
+      let i=0;while(i<S.length){if(!wet(S[i][0],S[i][1])||onB(S[i][0],S[i][1])){i++;continue}let j=i;while(j<S.length&&wet(S[j][0],S[j][1]))j++;const A=S[Math.max(0,i-3)],Bp=S[Math.min(S.length-1,j+2)],x=(A[0]+Bp[0])/2,y=(A[1]+Bp[1])/2;BRIDGES.push({x,y,a:Math.atan2(Bp[1]-A[1],Bp[0]-A[0]),w:120,l:Math.hypot(Bp[0]-A[0],Bp[1]-A[1])+40,d:112});i=j}}}
+  for(const[lx,ly,lr]of (C.lakes||[]).concat(PONDS)){const poly=[],ph=rnd(0,6);for(let k=0;k<120;k++){const a=k/120*6.283,r=lr*(1+.16*Math.sin(a*3+ph)+.09*Math.sin(a*5+ph*2)+.04*Math.sin(a*9+ph*3));poly.push([lx+Math.cos(a)*r,ly+Math.sin(a)*r*.8])}WATERS.push(rlBox({kind:'lake',poly,x:lx,y:ly},poly))}
   // retirer ce qui se trouve dans l'eau, déplacer les coffres et plantes
   const fixed=new Set(['house','stall','well','campfire','riftstone','boardob','lantern','ward','wall','b_rempart']);
   const keep=OBS.filter(o=>fixed.has(o.type)||o.rw||!rlInWater(o.x,o.y,(o.r||10)+10));OBS.length=0;GRID.clear();keep.forEach(addOb);
   for(const f of FEAT)if((f.type==='chest'||f.type==='node'||f.type==='herb')&&rlInWater(f.x,f.y,40)){for(let d=60;d<900;d+=40){let ok=0;for(let a=0;a<6.28;a+=.5){const x=f.x+Math.cos(a)*d,y=f.y+Math.sin(a)*d;if(!rlInWater(x,y,50)&&!blockedAt(x,y,24)){f.x=x;f.y=y;ok=1;break}}if(ok)break}}
   // collisions de l'eau (invisibles), passage libre aux ponts
-  for(const w of WATERS){if(w.kind==='river'){for(let i=0;i<w.pts.length;i++){const[x,y]=w.pts[i];if(BRIDGES.some(b=>Math.hypot(b.x-x,b.y-y)<b.l*.55))continue;addOb({type:'blk',x,y,r:w.w*.42,np:1,vr:w.w*.5})}}
+  for(const w of WATERS){if(w.kind==='river'){for(let i=0;i<w.pts.length;i++){const[x,y]=w.pts[i],r=w.w*.42*rlTp(w,i);if(BRIDGES.some(b=>{const dx=x-b.x,dy=y-b.y,u=dx*Math.cos(b.a)+dy*Math.sin(b.a),v=-dx*Math.sin(b.a)+dy*Math.cos(b.a);return Math.abs(u)<b.l/2+r&&Math.abs(v)<b.d/2+r}))continue;addOb({type:'blk',x,y,r,np:1,vr:r+10})}}
     else{for(let y=w.by0;y<=w.by1;y+=60)for(let x=w.bx0;x<=w.bx1;x+=60)if(rlPoly(w.poly,x,y)&&rlSegD(w.poly,x,y,true)>20)addOb({type:'blk',x,y,r:46,np:1,vr:50})}}
   // maisons en flammes (effet « whouaou »)
   if(C.burn){const K=rlKeys();for(let t=0,n=0;t<2500&&n<C.burn;t++){const x=rnd(450,WS-450),y=rnd((MAP.nb||700)+350,WS-400),rd=rlRoadD(x,y);if(rd<170||rd>(t<1200?650:1100)||rlClear(K,x,y)<(t<1200?300:220)||rlInWater(x,y,260)||blockedAt(x,y,150)||OBS.some(o=>o.burn&&Math.hypot(o.x-x,o.y-y)<1400))continue;
@@ -5006,18 +5020,26 @@ function reliefPost(){if(!WATERS.length)return;const dry=(x,y,m)=>!rlInWater(x,y
   for(const f of FEAT){if(f.boss&&f.type!=='camp')continue;if(f.type==='waypoint'||f.type==='crypt'||f.type==='dungeon'||f.type==='pass'||f.type==='hamlet'||f.type==='riftstone')continue;if(!rlInWater(f.x,f.y,f.type==='camp'?120:30))continue;const ox=f.x,oy=f.y,d=mv(f);
     if(d&&f.type==='camp')for(const o of OBS)if((o.type==='tent'||o.type==='campfire')&&Math.hypot(o.x-ox,o.y-oy)<260){o.x+=d[0];o.y+=d[1];if(o.rx!==undefined){o.rx+=d[0];o.ry+=d[1]}}}
   const fixed=new Set(['house','stall','well','campfire','riftstone','boardob','lantern','ward','wall','b_rempart','blk','tent']);const keep=OBS.filter(o=>fixed.has(o.type)||o.rw||!rlInWater(o.x,o.y,(o.r||10)+8));OBS.length=0;GRID.clear();keep.forEach(addOb);
-  try{for(const st of SITES)if(rlInWater(st.x,st.y,60))st.gone=1}catch(e){}}
-function drawWaters(g,ax,ay,bx,by){const ST2=WSTYLE[WATERS.style]||WSTYLE.eau;for(const w of WATERS){if(w.bx1+120<ax||w.bx0-120>bx||w.by1+120<ay||w.by0-120>by)continue;g.save();g.lineJoin=g.lineCap='round';
-    if(w.kind==='river'){const path=()=>{g.beginPath();w.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]))};
-      path();g.strokeStyle='rgba(20,16,10,.8)';g.lineWidth=w.w+34;g.stroke();path();g.strokeStyle=ST2[0];g.lineWidth=w.w+16;g.stroke();path();g.strokeStyle=ST2[1];g.lineWidth=w.w;g.stroke();
-      path();g.strokeStyle=ST2[2];g.lineWidth=w.w*.62;g.stroke();g.setLineDash(WATERS.style==='astral'?[3,30]:[26,48]);path();g.strokeStyle=ST2[3];g.lineWidth=WATERS.style==='astral'?4:3;g.stroke();g.setLineDash([])}
-    else{const path=()=>{g.beginPath();w.poly.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()};
-      path();g.strokeStyle='rgba(20,16,10,.8)';g.lineWidth=40;g.stroke();path();g.strokeStyle=ST2[0];g.lineWidth=18;g.stroke();path();const gr=g.createRadialGradient(w.x,w.y,20,w.x,w.y,(w.bx1-w.bx0)/2);gr.addColorStop(0,ST2[2]);gr.addColorStop(1,ST2[1]);g.fillStyle=gr;g.fill();
-      g.strokeStyle=ST2[3];g.lineWidth=2;for(let k=1;k<4;k++){g.beginPath();g.ellipse(w.x+k*30-60,w.y+k*24-40,40+k*30,8+k*4,0,0,6.283);g.stroke()}}
-    g.restore()}
-  for(const b of BRIDGES){if(b.x+b.l<ax||b.x-b.l>bx||b.y+b.l<ay||b.y-b.l>by)continue;g.save();g.translate(b.x,b.y);g.rotate(b.a);const L=b.l,W=Math.min(130,b.w*.55);
-    g.fillStyle='rgba(0,0,0,.35)';g.fillRect(-L/2+6,-W/2+8,L,W);g.fillStyle='#5a3e24';g.fillRect(-L/2,-W/2,L,W);g.strokeStyle='#2e1e10';g.lineWidth=2;for(let x=-L/2+10;x<L/2;x+=18){g.beginPath();g.moveTo(x,-W/2);g.lineTo(x,W/2);g.stroke()}
-    g.fillStyle='#3a2614';g.fillRect(-L/2,-W/2-7,L,8);g.fillRect(-L/2,W/2-1,L,8);g.fillStyle='#6e4c2c';for(let x=-L/2;x<=L/2;x+=L/4)g.fillRect(x-5,-W/2-11,10,14),g.fillRect(x-5,W/2-3,10,14);g.restore()}}
+  try{for(const st of SITES)if(rlInWater(st.x,st.y,60))st.gone=1}catch(e){}
+  const nat=new Set(['tree','rock','snowfir','xtree','cactus','crystal','col','statue','res','bush','stump','bones','mush','icelake','water','os']),ani=new Set(['a_poule','a_chien','a_husky','a_renne','a_chameau']),zn=(x,y)=>Math.hypot(x-VIL.x,y-VIL.y)<SAFE+60||(HAMDEF[MAP.wid]||[]).some(h=>Math.hypot(x-h.x,y-h.y)<420),deco=o=>(nat.has(o.type)||(/^[a-z]_/.test(o.type)&&!ani.has(o.type)&&!o.type.startsWith('b_')&&!o.type.startsWith('d_')))&&!o.rw&&!o.burn,rr=o=>o.type==='water'?(o.wr||o.r||60):Math.min(46,(o.r||12)*1.3);
+  const k2=OBS.filter(o=>!(deco(o)&&!zn(o.x,o.y)&&(nearRoad(o.x,o.y,40+rr(o))||BRIDGES.some(b=>Math.hypot(b.x-o.x,b.y-o.y)<b.l*.6+rr(o)))));if(k2.length!==OBS.length){OBS.length=0;GRID.clear();k2.forEach(addOb);try{if(RESL)RESL=RESL.filter(o=>OBS.includes(o))}catch(e){}}}
+function rlTp(w,i){if(w.kind!=='river')return 1;if(!w.tp){const P=w.pts,n=P.length,D=[0];for(let q=1;q<n;q++)D.push(D[q-1]+Math.hypot(P[q][0]-P[q-1][0],P[q][1]-P[q-1][1]));const L=D[n-1],e=p=>p[0]<40||p[1]<40||p[0]>WS-40||p[1]>WS-40||WATERS.some(o=>o!==w&&(o.kind==='lake'?rlPoly(o.poly,p[0],p[1])||rlSegD(o.poly,p[0],p[1],true)<60:rlSegD(o.pts,p[0],p[1])<o.w/2+20)),s0=!e(P[0]),s1=!e(P[n-1]),K=Math.min(520,L*.3);
+    w.tp=D.map(d=>{let f=1;if(s0)f=Math.min(f,.3+.7*Math.min(1,d/K));if(s1)f=Math.min(f,.3+.7*Math.min(1,(L-d)/K));return f})}return w.tp[i]}
+function rlRib(w,wd){const P=w.pts,n=P.length,Lf=[],Rt=[];for(let i=0;i<n;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,h=wd*rlTp(w,i)/2;Lf.push([P[i][0]-dy/l*h,P[i][1]+dx/l*h]);Rt.push([P[i][0]+dy/l*h,P[i][1]-dx/l*h])}
+  const cap=(i,j,sg)=>{const c=P[i],a=P[j],dx=c[0]-a[0],dy=c[1]-a[1],l=Math.hypot(dx,dy)||1,h=wd*rlTp(w,i)/2,base=Math.atan2(dx/l,-dy/l),o=[];for(let k=1;k<12;k++){const t=base-k/12*Math.PI;o.push([c[0]+Math.cos(t)*h*(sg),c[1]+Math.sin(t)*h*(sg)])}return o};
+  const ce=cap(n-1,Math.max(0,n-2),1),cs=cap(0,Math.min(n-1,1),1);return Lf.concat(ce,Rt.reverse(),cs)}
+function drawWaters(g,ax,ay,bx,by){const ST2=WSTYLE[WATERS.style]||WSTYLE.eau,vis=WATERS.filter(w=>!(w.bx1+120<ax||w.bx0-120>bx||w.by1+120<ay||w.by0-120>by));
+  const poly=P=>{g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()};g.save();g.lineJoin=g.lineCap='round';
+  const rib=(w,k,wd)=>{w.rb=w.rb||{};if(!w.rb[k])w.rb[k]=rlRib(w,wd);return w.rb[k]};
+  for(let L=0;L<4;L++)for(const w of vis){
+    if(w.kind==='river'){const wd=[w.w+34,w.w+16,w.w,w.w*.62][L];poly(rib(w,L,wd));g.fillStyle=L===0?'rgba(20,16,10,.8)':ST2[L-1];g.fill();if(L<2){g.strokeStyle=g.fillStyle;g.lineWidth=2;g.stroke()}}
+    else{poly(w.poly);if(L===0){g.strokeStyle='rgba(20,16,10,.8)';g.lineWidth=40;g.stroke()}else if(L===1){g.strokeStyle=ST2[0];g.lineWidth=18;g.stroke()}else if(L===2){const gr=g.createRadialGradient(w.x,w.y,20,w.x,w.y,(w.bx1-w.bx0)/2);gr.addColorStop(0,ST2[2]);gr.addColorStop(1,ST2[1]);g.fillStyle=gr;g.fill()}}}
+  for(const w of vis){if(w.kind==='river'){const P=w.pts,n=P.length;let a=0,b=n-1;while(a<n&&rlTp(w,a)<.9)a++;while(b>0&&rlTp(w,b)<.9)b--;if(b-a>2){g.setLineDash(WATERS.style==='astral'?[3,30]:[26,48]);g.beginPath();for(let i=a;i<=b;i++)i===a?g.moveTo(P[i][0],P[i][1]):g.lineTo(P[i][0],P[i][1]);g.strokeStyle=ST2[3];g.lineWidth=WATERS.style==='astral'?4:3;g.stroke();g.setLineDash([])}}
+    else{g.strokeStyle=ST2[3];g.lineWidth=2;for(let k=1;k<4;k++){g.beginPath();g.ellipse(w.x+k*30-60,w.y+k*24-40,40+k*30,8+k*4,0,0,6.283);g.stroke()}}}
+  g.restore();
+  for(const b of BRIDGES){if(b.x+b.l<ax||b.x-b.l>bx||b.y+b.l<ay||b.y-b.l>by)continue;g.save();g.translate(b.x,b.y);g.rotate(b.a);const L=b.l,W=b.d||112;
+    g.fillStyle='rgba(0,0,0,.35)';g.fillRect(-L/2+6,-W/2+8,L,W);g.fillStyle='#5a3e24';g.fillRect(-L/2,-W/2,L,W);g.strokeStyle='#2e1e10';g.lineWidth=2;for(let x=-L/2+9;x<L/2;x+=17){g.beginPath();g.moveTo(x,-W/2);g.lineTo(x,W/2);g.stroke()}
+    g.fillStyle='#3a2614';g.fillRect(-L/2,-W/2-7,L,8);g.fillRect(-L/2,W/2-1,L,8);g.fillStyle='#6e4c2c';for(let x=-L/2;x<=L/2+1;x+=L/4)g.fillRect(x-5,-W/2-11,10,14),g.fillRect(x-5,W/2-3,10,14);g.restore()}}
 function genWorldMap(wid){WATERS=[];BRIDGES=[];
   resetMap('world',6400);MAP.wid=wid;MAP.ny=0;WALLR=null;WAP=null;TARR=[];MAP.amb=.45;MAP.ambT=.45;const C=WORLDS[wid];
   VIL={...C.vil};SAFE=C.safe;BCODE=C.bcode;biomeCalc=C.bfn;
@@ -7991,7 +8013,7 @@ async function openAvent(){if(!avOn())return;await avSync();const d=avDay(),C=av
 function avUpd(){const b=$('bAvent');if(!b)return;b.hidden=!avOn();const dt=$('avDot');if(dt)dt.hidden=avDone()}
 setTimeout(()=>{try{const b=$('bAvent');if(b)b.onclick=()=>openAvent();avUpd();setInterval(avUpd,60000);setTimeout(avSync,4000)}catch(e){}},500);
 /* ========== Réglages ========== */
-const GAMEV=190;const GAMEVN=()=>'1.'+Math.max(1,GAMEV-168);
+const GAMEV=191;const GAMEVN=()=>'1.'+Math.max(1,GAMEV-168);
 const CFG={master:.9,music:.55,sfx:.6,shake:1,dmg:1,flash:1,fx:1,narr:1,narrSub:0,vib:1};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('cendres_vael_cfg')||'{}'))}catch(e){}
 function cfgSave(){try{localStorage.setItem('cendres_vael_cfg',JSON.stringify(CFG))}catch(e){}}
