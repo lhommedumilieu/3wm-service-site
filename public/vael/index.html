@@ -265,7 +265,7 @@ h2{font-size:38px;color:#f3e3c4}
 .orbrow i{width:12px;height:12px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
 #mini{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 74px);width:108px;height:108px;border-radius:50%;pointer-events:auto;cursor:pointer;box-shadow:0 0 0 2px #000,0 4px 14px #000a}
 #act{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 230px);border:1px solid #c2652b;background:linear-gradient(180deg,#7a2e12,#3a1408);border-radius:999px;padding:12px 20px;font-size:16px;font-weight:800;box-shadow:0 0 18px #e8692c55;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
-#progTxt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8d8b8!important}#goldT{white-space:nowrap;flex:none}
+#progTxt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8d8b8!important}#goldT{white-space:nowrap;flex:none}#gemT{white-space:nowrap;flex:none;margin-left:8px;font-size:12px;font-weight:700;color:#bfe8ff;cursor:pointer;padding:0 6px;border-radius:9px;background:#1b2a3a99;border:1px solid #4a7aa866;pointer-events:auto}#gemT:empty{display:none}#gemT.gb{transform:scale(1.25);transition:transform .2s}
 #dlg{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.2);display:grid;place-items:end center;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px,env(safe-area-inset-left,0px))}
 .dcard{width:min(100%,480px);max-height:62vh;overflow:auto;background:rgba(17,14,19,.84);border:1px solid var(--rim);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px #000}
 .dcard h3{font-size:28px;color:#f3e3c4}.dcard .sub{font-size:13px;color:var(--ash);margin-top:-6px}
@@ -629,7 +629,7 @@ o.addEventListener('pointerup',go);o.addEventListener('keydown',go);o.addEventLi
       <div class="row"><span id="lvlT">Niv. 1</span><span id="tierLbl"></span></div>
       <div class="bar xp"><i id="xpF"></i></div>
       <div class="bar prog"><i id="prF"></i></div>
-      <div class="row"><span id="progTxt"></span><span id="goldT" style="color:var(--r2);font-size:12px"></span></div>
+      <div class="row"><span id="progTxt"></span><span id="goldT" style="color:var(--r2);font-size:12px"></span><span id="gemT" title="Gemmes royales"></span></div>
     </div>
     <div class="orb mp"><i id="mpF"></i><span id="mpT"></span></div>
   </div>
@@ -3183,6 +3183,7 @@ function hud(){
   else{$('tierLbl').textContent=(R.mode==='dungeon'?DUNGEONS[R.did].n:(REG[R.reg||'village']||REG.village).n)+(S.wt?' · '+WT().n:'');const[qt,qp]=qText();if($('progTxt').textContent!==qt)$('progTxt').textContent=qt;$('prF').style.width=(qp*100)+'%'}
   if(++hudT%3===0)drawMini();
   {if(GDISP==null||GDISP>S.gold)GDISP=S.gold;const dg=S.gold-GDISP;if(dg>0){GDISP+=Math.max(1,dg*.16);if(GDISP>S.gold)GDISP=S.gold;const g=$('goldT');if(!g.classList.contains('gb')){g.classList.add('gb');setTimeout(()=>g.classList.remove('gb'),260)}}$('goldT').textContent=fmt(Math.round(GDISP))+' or'}
+  {const ge=$('gemT');if(ge){const gt='💎 '+fmt(GEMR());if(ge.textContent!==gt){if(ge.textContent)ge.classList.add('gb'),setTimeout(()=>ge.classList.remove('gb'),260);ge.textContent=gt}}}
   if(R.mode!=='rift'&&!(R.boss&&!R.boss.dead)){if(R.evt){$('bossBar').hidden=false;$('bossName').textContent=`${R.evt.name} · ${R.evt.left} restants · ${Math.ceil(R.evt.t)} s`;$('bossF').style.width=(R.evt.left/R.evt.max*100)+'%'}else $('bossBar').hidden=true}
   if(R.boss&&!R.boss.dead){const pc=Math.max(0,R.boss.hp/R.boss.maxhp*100),n=performance.now();if(BLAG.e!==R.boss){BLAG.e=R.boss;BLAG.v=pc;BLAG.p=pc}if(pc<BLAG.p-.05){BLAG.t=n+450;if(BLAG.p-pc>.4){const bb=$('bossBar');bb.classList.remove('bhit');void bb.offsetWidth;bb.classList.add('bhit')}}BLAG.p=pc;if(n>BLAG.t)BLAG.v=Math.max(pc,BLAG.v-.9);$('bossF').style.width=pc+'%';$('bossL').style.width=BLAG.v+'%'}
   for(let i=0;i<4;i++){const id=S.slots[i],sk=SK[id];if(!sk||!rk(id))continue;const b=$('s'+i);
@@ -3677,6 +3678,7 @@ document.querySelectorAll('.sk[data-s]').forEach(b=>{const i=+b.dataset.s;
   const up=()=>{IN.held[i]=0};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
   b.addEventListener('contextmenu',e=>e.preventDefault())});
 $('fl').addEventListener('pointerdown',ev=>{ev.preventDefault();useFlask()});
+$('gemT').addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();try{openGemShop()}catch(e){}});
 $('autoB').addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();S.auto=!S.auto;save();$('autoB').classList.toggle('on',!!S.auto);toast(S.auto?(VLANG==='fr'?'Combat automatique activé : déplacez-vous, les attaques partent seules':'Auto-combat on: just move, attacks fire by themselves'):(VLANG==='fr'?'Combat automatique désactivé':'Auto-combat off'));sfx('click')});
 $('bCfg').onclick=()=>openCfg();$('bGrp').onclick=()=>openMulti();$('tMulti').onclick=()=>openMulti();$('tAcc').onclick=()=>openAcc();$('tShop').onclick=()=>GEMON()?openGemShop():openPack(shopOwn('fondateur')&&!shopOwn('compagnons')?'compagnons':'fondateur');$('bBag').onclick=()=>openSheet('sac');$('bTal').onclick=()=>openSheet('tal');$('bDaily').onclick=()=>{if(R&&!R.over){paused=true;clearInput();openDaily()}};setInterval(()=>{if(S&&S.cls&&R)dailyDot()},3000);
 $('bPause').onclick=()=>{if(!R||R.over)return;paused=true;clearInput();const o=$('endOv');o.hidden=false;$('eEy').textContent='Faille '+ROMAN(R.tier);$('eH').textContent='Pause';
@@ -8381,10 +8383,10 @@ function gpHandle(o,user){if(!o)return;
   for(const pu of o.purchases||[]){const id=(pu.products||[])[0];if(!id)continue;
     if(pu.state===2){if(user)toast('Paiement en attente : le contenu arrivera dès sa validation.');continue}
     if(pu.state===1&&(user||!pu.ack||GEMPK[id]))gpVerify(id,pu.token)}}
-window.__vp={ready(ok){if(ok){try{VaelPlay.products(GPIDS)}catch(e){}setTimeout(gpRestore,1500)}},resume(){gpRestore()},products(o){if(o&&o.products)Object.assign(GPP,o.products)},purchase(o){gpHandle(o,1)},owned(o){gpHandle(o,0)},finished(){}};
+window.__vp={ready(ok){if(ok){try{VaelPlay.products(GPIDS)}catch(e){}for(const t of [1500,6000,15000,40000])setTimeout(gpRestore,t)}},resume(){gpRestore()},products(o){if(o&&o.products)Object.assign(GPP,o.products)},purchase(o){gpHandle(o,1)},owned(o){gpHandle(o,0)},finished(){}};
 function gpBuy(k){if(!accIn()){closeDlg();openAcc();return}closeDlg();try{VaelPlay.buy(k,ACC.s.id)}catch(e){toast('Google Play est indisponible pour le moment.')}}
 function openGemShop(){if(window.VAPP&&!GPS()){openDlg('<h3>Boutique</h3><p>Les achats ne sont pas disponibles dans cette version du jeu.</p><p class="note">Les gemmes et packs achetés sur le site sont liés à votre compte et fonctionnent ici.</p>',[['Fermer',closeDlg]]);return}
-  if(GPS()){try{VaelPlay.products(GPIDS)}catch(e){}}
+  if(GPS()){try{VaelPlay.products(GPIDS)}catch(e){}gpRestore()}
   const x2=k=>GPB&&!GPB.has(k);if(!GPB)gpHist().then(()=>{try{document.querySelectorAll('[data-gemk]').forEach(b=>{if(x2(b.dataset.gemk)&&!b.querySelector('.x2'))b.insertAdjacentHTML('afterbegin','<span class="x2">×2 1er achat</span>')})}catch(e){}});
   const cards=Object.entries(GEMPK).map(([k,p])=>`<button class="gpk${p.pop?' pop':''}" data-gemk="${k}">${x2(k)?'<span class="x2">×2 1er achat</span>':''}<span class="gpn">${p.n}</span><img src="${GEMIMG[p.im]}" alt=""><b>💎 ${p.g.toLocaleString('fr-FR')}</b>${p.b?`<i>${p.b}<small>bonus</small></i>`:''}<em>${gpPrice(k,p.prix)}</em></button>`).join('');
   const packs=Object.keys(SHOP).map(x=>`<button class="btn" data-shop="${x}" style="margin-top:6px">${SHOP[x].n} · ${gpPrice(x,SHOP[x].prix)}${shopOwn(x)?' ✓':''}</button>`).join('');
@@ -8484,7 +8486,7 @@ async function openAvent(){if(!avOn())return;await avSync();const d=avDay(),C=av
 function avUpd(){const b=$('bAvent');if(!b)return;b.hidden=!avOn();const dt=$('avDot');if(dt)dt.hidden=avDone()}
 setTimeout(()=>{try{const b=$('bAvent');if(b)b.onclick=()=>openAvent();avUpd();setInterval(avUpd,60000);setTimeout(avSync,4000)}catch(e){}},500);
 /* ========== Réglages ========== */
-const GAMEV=201;const GAMEVN=()=>'1.'+Math.max(1,GAMEV-168);
+const GAMEV=202;const GAMEVN=()=>'1.'+Math.max(1,GAMEV-168);
 const CFG={master:.9,music:.55,sfx:.6,shake:1,dmg:1,flash:1,fx:1,narr:1,narrSub:0,vib:1};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('cendres_vael_cfg')||'{}'))}catch(e){}
 function cfgSave(){try{localStorage.setItem('cendres_vael_cfg',JSON.stringify(CFG))}catch(e){}}
