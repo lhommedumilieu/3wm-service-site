@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cendres de Vael · Connexion</title>
+<style>
+html,body{margin:0;height:100%;background:#0a090c;color:#e8d8b8;font-family:'Alegreya Sans',system-ui,sans-serif}
+.w{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}
+h1{font-size:22px;color:#f1c84a;margin:0 0 10px}p{margin:6px 0;opacity:.9}
+a{display:inline-block;margin-top:18px;padding:12px 26px;border-radius:10px;background:linear-gradient(180deg,#c9541e,#8a2e10);color:#fff;text-decoration:none;font-weight:700}
+</style></head><body><div class="w"><h1 id="t">Connexion…</h1><p id="m">Un instant.</p><a id="b" href="/vael/?src=auth" hidden>Retour au jeu</a></div>
+<script>
+(function(){
+  var t=document.getElementById('t'),m=document.getElementById('m'),b=document.getElementById('b');
+  var h=location.hash.slice(1),p=new URLSearchParams(h),q=new URLSearchParams(location.search);
+  var err=p.get('error_description')||q.get('error_description');
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  if(err){t.textContent='Connexion impossible';m.textContent=err.replace(/\+/g,' ');b.hidden=false;return}
+  var at=p.get('access_token');
+  if(!at){t.textContent='Aucune connexion reçue';m.textContent='Retournez dans le jeu et réessayez.';b.hidden=false;return}
+  var exp=+p.get('expires_at')||Math.floor(Date.now()/1000)+(+p.get('expires_in')||3600);
+  var s={access_token:at,refresh_token:p.get('refresh_token')||'',expires_at:exp,email:'',id:''};
+  try{localStorage.setItem('cendres_vael_auth',JSON.stringify(s));localStorage.setItem('cendres_vael_gpend',String(Date.now()))}catch(e){}
+  t.textContent='Connecté !';m.textContent='Retour au jeu…';b.hidden=false;
+  setTimeout(function(){location.replace('/vael/?src=auth')},700);
+})();
+</script></body></html>
