@@ -527,7 +527,7 @@ img.gi{border-radius:6px}
 /* ===== Cinématiques et dialogues ===== */
 #cine{position:fixed;inset:0;z-index:60;background:#000;opacity:0;transition:opacity .7s;overflow:hidden}
 #cine.on{opacity:1}
-.cimg{position:absolute;inset:0}.cimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s ease-in-out;will-change:transform,opacity}.cimg img.on{opacity:1}
+.cimg{position:absolute;inset:0}.cimg img,.cimg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s ease-in-out;will-change:transform,opacity}.cimg img.on,.cimg video.on{opacity:1}
 .cvig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 45%,#000c 100%),linear-gradient(180deg,transparent 55%,#000e 88%)}
 .cbar{position:absolute;left:0;right:0;height:9vh;background:#000}.cbar.t{top:0}.cbar.b{bottom:0}
 .ctxt{position:absolute;left:0;right:0;bottom:calc(9vh + 12px);padding:0 max(22px,6vw);text-align:center}
@@ -650,7 +650,7 @@ function go(ev){if(ev){ev.preventDefault();ev.stopPropagation()}
   setTimeout(function(){st=1;{const e=document.getElementById('introSk');if(e)e.style.opacity='1'}},900)}
 o.addEventListener('pointerup',go);o.addEventListener('keydown',go);o.addEventListener('pointerdown',function(e){e.stopPropagation()});})();</script>
 <div id="hurtV"></div><div id="flashV"></div>
-<div id="cine" hidden><div class="cimg"><img id="cA" alt=""><img id="cB" alt=""></div><div class="cvig"></div><div class="cbar t"></div><div class="cbar b"></div>
+<div id="cine" hidden><div class="cimg"><img id="cA" alt=""><img id="cB" alt=""><video id="cvA" muted playsinline preload="auto"></video><video id="cvB" muted playsinline preload="auto"></video></div><div class="cvig"></div><div class="cbar t"></div><div class="cbar b"></div>
 <div class="ctxt"><p id="cT"></p><div id="cDots"></div></div><div class="cend"><span class="eyebrow" id="cSub">Une histoire de cendres et de serments</span><h1 id="cTitle"></h1></div><div id="cTap"></div><button id="cSkip">Passer ›</button></div>
 <div id="say" hidden><img id="sayP" alt=""><div class="sayb"><b id="sayN"></b><p id="sayT"></p><small>Touchez pour continuer ▸</small></div></div>
 <div id="lbT" class="lbar"></div><div id="lbB" class="lbar"></div>
@@ -1876,8 +1876,8 @@ function makeMapImage(){
 
 /* ========== Ennemis ========== */
 function makeEnemy(t,x,y,o={}){if(o&&o.elite&&!o.chief&&typeof R!=='undefined'&&R&&R.mode==='world'&&!R.siege&&S&&S.lvl<4&&!(o.elite&&/Titan|Chef/.test(o.elite.n||'')))o={...o,elite:null};
-  const b=ET[t],m=R.mods,L=o.L||R.L;
-  const e={t,b,x,y,r:b.r,maxhp:mHP(L)*b.hp*m.hp,dmg:mDMG(L)*b.dmg*m.dmg,spd:b.spd*m.spd*rnd(.9,1.1),
+  const b=ET[t],m=R.mods,L=o.L||R.L;const early=(R.mode==='world'&&S&&S.lvl<4&&!o.boss&&!b.boss)?(S.lvl<2?.7:.82):1;
+  const e={t,b,x,y,r:b.r,maxhp:mHP(L)*b.hp*m.hp*early,dmg:mDMG(L)*b.dmg*m.dmg*early,spd:b.spd*m.spd*rnd(.9,1.1),
     cd:rnd(.3,1.2),wind:0,wk:null,slow:0,flash:0,kbx:0,kby:0,bcd:0,ph:rnd(0,6),col:b.col};
   if(o.elite){const a=o.elite;e.elite=a;e.r*=1.35;e.maxhp*=2.6*(a.hp||1);e.dmg*=1.4*(a.dmg||1);e.spd*=(a.spd||1);e.name=pick(ELITE_NAMES)+' · '+a.n}
   if(R&&(R.mode==='world'||R.mode==='dungeon')){const fl=powFloor(0)*Math.sqrt(b.hp||1)*(o.elite?1.8*Math.sqrt(o.elite.hp||1):1);if(e.maxhp<fl)e.maxhp=fl}
@@ -2028,7 +2028,7 @@ function comboKill(e){const n=performance.now();KCB.n=(KCB.t>0?KCB.n:0)+1;KCB.t=
 function comboTick(dt){if(KCB.t>0){KCB.t-=dt;if(KCB.t<=0){KCB.n=0;const el=document.getElementById('cmb');if(el)el.className=''}}}
 function kill(e){
   if(e.dead)return;if(e.brk){brkBreak(e);return}if(e.keyB&&!e.remote){e.keyB=0;try{djKeyDrop(e.x,e.y,'g')}catch(_){}}try{sqKill(e)}catch(_){}if(!e.remote&&P&&ST&&ST.hpKill)P.hp=Math.min(ST.maxHp,P.hp+ST.hpKill);if(!e.remote&&rk('soif')&&P&&ST)P.hp=Math.min(ST.maxHp,P.hp+ST.maxHp*.015*rk('soif'));if(!e.remote)try{passAdd(e.boss?20:e.elite?4:1)}catch(_){}{const ph=rk('e_phenix')+rk('n_moisson');if(!e.remote&&ph&&P&&ST)P.hp=Math.min(ST.maxHp,P.hp+ST.maxHp*.01*ph)}if(!e.remote&&rk('d_cycle')&&P&&ST)P.mp=Math.min(ST.maxMana,P.mp+3*rk('d_cycle'));if(!e.remote)try{comboKill(e)}catch(_){}if(typeof achAdd==='function'){achAdd('kill');if(e.elite)achAdd('elite');if(e.boss)achAdd('boss');if(NET.room&&NET.peers.size)achAdd('coopk')}if(NET.room&&!e.remote&&e.nid&&netOn())netSend({t:'die',mk:mapKey(),n:e.nid});e.dead=true;if(!e.remote)try{discKill(e)}catch(_){}if(!e.remote)try{wkKill(e);xmasKill(e)}catch(_){}if(!e.remote)try{hlKill(e)}catch(_){}try{kDrop(e)}catch(_){}try{s2Kill(e)}catch(_){}if(e.siteEl&&!e.remote){let rar=rollRarity(3);if(rar<2)rar=2;addDrop(e.x,e.y,{kind:'item',item:makeItem(pick(SLOTS)[0],e.L+1,rar)});if(Math.random()<.4)addDrop(e.x,e.y,{kind:'orb',orb:pick(['chaos','divin','exalt'])})}DEADS.push({e,t:0,dur:deathDur(e)});if(DEADS.length>30)DEADS.shift();
-  const boost=e.boss?40:e.elite?4:1;if(e.boss)RATE.boss=1;
+  const boost=e.boss?40:e.elite?4:1;if(e.boss){RATE.boss=1;TRK.bosses++;try{trk('boss',{n:String(e.name||'').split(',')[0].slice(0,40)})}catch(_){}}TRK.kills++;
   gainXP((5+e.L*2.2)*e.b.xp*boost*WT().xp);if(e.camp)e.camp.alive--;try{torKill(e)}catch(_){}questKill(e);
   for(let i=0;i<(e.boss?50:10);i++)part(e.x,e.y,rnd(-150,150),rnd(-150,150),rnd(.3,.7),e.col,rnd(2,4));
   lastWords(e);SOULS.push({x:e.x,y:e.y-e.r,t:0,d:e.boss?2.2:e.elite?1.4:1,h:e.boss?160:70,r:e.boss?34:e.elite?18:11,p:rnd(0,6),c:e.boss?'255,120,70':e.elite?'130,150,255':'190,170,255'});
@@ -2094,7 +2094,7 @@ const XPR=.25;
 function gainXP(x){if(pp('dragon'))x*=1.05;if(kB('xp'))x=Math.round(x*1.25);if(ST&&ST.xp)x=Math.round(x*(1+ST.xp/100));if(S.lvl<70)x=Math.max(1,Math.round(x*XPR));
   if(S.lvl>=70){S.par=S.par||0;S.parXp=(S.parXp||0)+x;while(S.parXp>=parNeed(S.par)){S.parXp-=parNeed(S.par);S.par++;sfx('fanfare');celebrate('Parangon','Parangon '+S.par,'+1 point à placer (fiche Héros)','#7fd0ff','✷');for(let i=0;i<36;i++){const a=i/36*6.28;part(P.x,P.y,Math.cos(a)*220,Math.sin(a)*220,.7,'#7fd0ff',3)}save()}return}
   S.xp+=x;
-  while(S.xp>=xpNeed(S.lvl)&&S.lvl<70){S.xp-=xpNeed(S.lvl);S.lvl++;recalc();if(S.lvl===10)try{welcomeLater()}catch(e){}lifeEv('lvl');P.hp=ST.maxHp;P.mp=ST.maxMana;
+  while(S.xp>=xpNeed(S.lvl)&&S.lvl<70){S.xp-=xpNeed(S.lvl);S.lvl++;recalc();try{if(S.lvl<=20||S.lvl%5===0)trk('niveau',{})}catch(e){}if(S.lvl===10)try{welcomeLater()}catch(e){}lifeEv('lvl');P.hp=ST.maxHp;P.mp=ST.maxMana;
     (smpPlay('lvl',1)||sfx('fanfare'));LVLV=1.6;SLOWT=Math.max(SLOWT,.45);hitStop(.08);flashFX(P.x,P.y-30,200,'255,225,140',.9,.4);ringFX(P.x,P.y,240,'255,215,110',.7);setTimeout(()=>ringFX(P.x,P.y,160,'255,240,190',.5),180);for(let i=0;i<30;i++)part(P.x+rnd(-20,20),P.y,rnd(-30,30),rnd(-380,-180),rnd(.6,1.1),pick(['#fff3c0','#f1d34a','#ffb347']),rnd(2,4));lvlFx(S.lvl);celebrate('Niveau supérieur','Niveau '+S.lvl,S.lvl>treeCap()?'+1 point de Parangon à placer (fiche Héros)':'+1 point de talent à dépenser','#f1d34a','⬆');for(let i=0;i<36;i++){const a=i/36*6.28;part(P.x,P.y,Math.cos(a)*220,Math.sin(a)*220,.7,'#f1d34a',3)}save()}
 }
 function die(){if(downTry())return;R.over='dead';try{if(R.mode!=='rift')deathPen()}catch(e){}sfx('death');DEATHV=.01;SLOWT=0;hitStop(.25);shake(12);flashFX(P.x,P.y,220,'255,40,30',.7,.6);for(let i=0;i<30;i++)part(P.x,P.y-20,rnd(-200,200),rnd(-260,40),rnd(.5,1.2),pick(['#8a1a1a','#c03030','#3a0a0a']),rnd(2,5));setTimeout(()=>showEnd('dead'),1700)}
@@ -3843,7 +3843,7 @@ function rvGems(){const fr=VLANG==='fr',c=rvCost();if(!rvOk())return;
 
 /* Pénalité de mort appliquée tout de suite (même si on quitte le jeu) : or, objet, et point de réapparition au village */
 function deathSpawn(){try{const w=R.mode==='dungeon'?DUNGEONS[R.did].ret.m:R.mode==='world'?MAP.wid:(S.pos&&S.pos.m)||'brumeval';const h=WP[HOME[w]];if(h)return{m:w,x:h.x,y:h.y+60}}catch(e){}return null}
-function deathPen(){if(!R)return;R.died=1;if(R.pen)return;if(pp('phenix')&&Date.now()-(S.phxT||0)>600000){S.phxT=Date.now();R.pen={g:0,it:null,lost:null,phx:1,pos:S.pos?{...S.pos}:null};if(R.mode==='world'||R.mode==='dungeon'){const sp=deathSpawn();if(sp)S.pos=sp}save();return}const g=Math.floor((S.gold||0)*.1);S.gold=(S.gold||0)-g;const pool=(S.inv||[]).filter(it=>it&&(it.rar||0)<4);let lost=null;if(pool.length){lost=pick(pool);S.inv.splice(S.inv.indexOf(lost),1)}
+function deathPen(){if(!R)return;R.died=1;if(R.pen)return;TRK.deaths++;if(TRK.deaths<=8)try{trk('mort',{m:String(R.mode||'').slice(0,12)})}catch(e){}if(pp('phenix')&&Date.now()-(S.phxT||0)>600000){S.phxT=Date.now();R.pen={g:0,it:null,lost:null,phx:1,pos:S.pos?{...S.pos}:null};if(R.mode==='world'||R.mode==='dungeon'){const sp=deathSpawn();if(sp)S.pos=sp}save();return}const g=Math.floor((S.gold||0)*.1);S.gold=(S.gold||0)-g;const pool=(S.inv||[]).filter(it=>it&&(it.rar||0)<4);let lost=null;if(pool.length){lost=pick(pool);S.inv.splice(S.inv.indexOf(lost),1)}
   R.pen={g,it:lost,lost:lost&&(lost.name||lost.bname||''),pos:S.pos?{...S.pos}:null};if(R.mode==='world'||R.mode==='dungeon'){const sp=deathSpawn();if(sp)S.pos=sp}save()}
 function showEnd(kind){DEATHV=0;
   const o=$('endOv');o.hidden=false;
@@ -5764,6 +5764,7 @@ function ldFree(){try{
   return n}catch(e){return -1}}
 function ldTitleW(wid){try{const a=ACTS[wid];if(a)return [a[0],a[1]]}catch(e){}return ['',wid]}
 function enterWorld(wid,x,y){
+  try{const w0=wid||(S.pos&&S.pos.m)||'brumeval';if(!TRK.started){TRK.started=1;trk('debut',{jours:trkDays(),neuf:S.lvl<=1&&!(S.xp>0)?1:0})}S.trkZ=S.trkZ||{};if(!S.trkZ[w0]){S.trkZ[w0]=1;trk('region',{w:String(w0).slice(0,30)})}}catch(e){}
   try{const w0=wid||(S.pos&&S.pos.m)||'brumeval';if(!window.NOLD&&(MAP.kind!=='world'||MAP.wid!==w0)){const t=ldTitleW(w0);ldShow(t[0],LV(t[1]))}}catch(e){}
   try{torInit()}catch(e){}
   {const ns=()=>{if(typeof LDON!=='undefined'&&LDON)return setTimeout(ns,300);setTimeout(()=>{try{newsShow()}catch(e){}},2500)};setTimeout(ns,100)}
@@ -7985,7 +7986,7 @@ addEventListener('error',e=>{if(e&&e.message)errReport(e.message,e.filename,e.li
 addEventListener('unhandledrejection',e=>{const r=e&&e.reason;errReport('Promesse : '+(r&&r.message||r),'',0,r&&r.stack)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)errFlush()});
 /* ===== demande de note sur Google Play (appli Android uniquement) ===== */
-const RATE={boss:0,PKG:'net.threewm.vael'};
+const RATE={boss:0,PKG:'net.wm3.vael'};
 function rateGet(){try{return JSON.parse(localStorage.getItem('cendres_vael_rate')||'{}')}catch(e){return{}}}
 function rateSet(o){try{localStorage.setItem('cendres_vael_rate',JSON.stringify(o))}catch(e){}}
 function rateAsk(){const o=rateGet();o.n=(o.n||0)+1;o.t=Date.now();rateSet(o);RATE.boss=0;
@@ -7998,6 +7999,20 @@ setInterval(()=>{try{
   const o=rateGet();if(o.done||o.never||(o.n||0)>=3)return;if(o.t&&Date.now()-o.t<3*864e5)return;
   if(RATE.boss||(!o.n&&S.lvl>=8))rateAsk();
 }catch(e){}},4000);
+/* ===== suivi anonyme du parcours (où les joueurs s'arrêtent) : aucune donnée personnelle ===== */
+const TRK={q:[],t0:Date.now(),deaths:0,kills:0,bosses:0,sent:0,ended:0,started:0};
+function trkDid(){try{let d=localStorage.getItem('vael_did');if(!d){d=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);localStorage.setItem('vael_did',d);localStorage.setItem('vael_d0',String(Date.now()))}return d}catch(e){return 'nostore'+Math.floor(Math.random()*1e6)}}
+function trkDays(){try{return Math.floor((Date.now()-(+localStorage.getItem('vael_d0')||Date.now()))/864e5)}catch(e){return 0}}
+function trk(ev,d){try{if(location.protocol==='file:'||/localhost|127\.0\.0\.1/.test(location.hostname))return;
+  const z=(typeof MAP!=='undefined'&&MAP)?String(MAP.wid||MAP.did||(R&&R.mode)||''):'';
+  TRK.q.push({did:trkDid(),v:typeof GAMEV!=='undefined'?GAMEV:0,ev:String(ev).slice(0,20),cls:(typeof S!=='undefined'&&S&&S.cls)?String(S.cls).slice(0,20):null,lvl:(typeof S!=='undefined'&&S&&S.lvl)|0,zone:z.slice(0,40)||null,d:d||null,app:!!window.VAPP});
+  if(TRK.q.length>=12)trkFlush()}catch(e){}}
+function trkFlush(keep){if(!TRK.q.length||typeof SB==='undefined')return;const b=TRK.q.splice(0,40);
+  try{fetch(SB+'/rest/v1/vael_events',{method:'POST',keepalive:!!keep,headers:{apikey:SBK,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(b)}).catch(()=>{})}catch(e){}}
+function trkEnd(){if(TRK.ended||!TRK.started)return;TRK.ended=1;trk('fin',{min:Math.round((Date.now()-TRK.t0)/6e3)/10,morts:TRK.deaths,tues:TRK.kills,boss:TRK.bosses});trkFlush(true)}
+setInterval(()=>trkFlush(),30000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')trkEnd();else if(TRK.ended){TRK.ended=0;TRK.t0=Date.now();TRK.deaths=TRK.kills=TRK.bosses=0;trk('retour',{})}});
+addEventListener('pagehide',()=>trkEnd());
 /* ===== mesure de fluidité anonyme (une fois par partie, après 3 min de jeu) ===== */
 const PERF={n:0,sum:0,slow:0,sent:0};
 function perfRec(ms){if(PERF.sent||!(ms>0)||ms>250||typeof R==='undefined'||!R||paused)return;PERF.n++;PERF.sum+=ms;if(ms>50)PERF.slow++;
@@ -8786,9 +8801,14 @@ const TU={i:0,mv:0,lx:null,ly:null,atk:0,sac:0,tal:0,on:false};
 try{TU.i=+(localStorage.getItem('cendres_vael_tut')||0);TU.min=localStorage.getItem('cendres_vael_tutmin')==='1'}catch(e){}
 function tutTick(){const b=$('tut');if(!b)return;while(TU.i<TUT.length&&TUT[TU.i].c&&!TUT[TU.i].c())TU.i++;if(P&&R&&(P.castT>0||P.swing>0)&&(IN.jx||IN.jy))TU.kite=(TU.kite||0)+1/60;if(!R||R.mode!=='world'||TU.i>=TUT.length||!$('title').hidden){b.hidden=true;return}
   if(P&&P.x!==undefined){if(TU.lx!==null)TU.mv+=Math.hypot(P.x-TU.lx,P.y-TU.ly);TU.lx=P.x;TU.ly=P.y;if(P.swing>0||P.castT>0)TU.atk=1}
-  const st=TUT[TU.i];if(st.ok()){TU.i++;try{localStorage.setItem('cendres_vael_tut',TU.i)}catch(e){}sfx('rare');if(TU.i>=TUT.length){toast('Tutoriel terminé — bonne aventure !','leg');b.hidden=true;return}}
+  const st=TUT[TU.i];if(st.ok()){TU.i++;try{localStorage.setItem('cendres_vael_tut',TU.i)}catch(e){}try{trk('tuto',{i:TU.i})}catch(e){}sfx('rare');if(TU.i>=TUT.length){toast('Tutoriel terminé — bonne aventure !','leg');b.hidden=true;welcomeChest();return}}
   if(TU.i!==1&&typeof E!=='undefined'&&E.some(e=>!e.dead&&!e.brk&&Math.hypot(e.x-P.x,e.y-P.y)<420)){b.hidden=true;return}
    b.hidden=false;b.classList.toggle('min',!!TU.min);b.querySelector('p').textContent=TUT[TU.i].t;const tok=t=>!t.c||t.c(),tn=TUT.slice(0,TU.i+1).filter(tok).length,tT=TUT.filter(tok).length;b.querySelector('small').textContent=TU.min?`💡 Conseil ${tn}/${tT} · toucher pour lire`:`Conseil ${tn} / ${tT}`}
+ function welcomeChest(){try{if(!S||S.welc)return;S.welc=1;const fr=VLANG==='fr';
+   if(typeof flInit==='function')flInit();const cap=typeof FLCAP==='function'?FLCAP():5;S.fl=Math.min(cap,(S.fl||0)+3);if(P)P.flask=S.fl;
+   const it=makeItem('arme',S.lvl||1,2);it.nw=1;S.inv.push(it);save();sfx('legend');
+   openDlg(`<h3>${fr?'🎁 Coffre du voyageur':'🎁 Traveler’s chest'}</h3><p>${fr?'Bravo, vous avez terminé le tutoriel ! Les gens de Brumeval vous offrent de quoi bien commencer :':'Well done, you finished the tutorial! The people of Brumeval give you a head start:'}</p><p>• ${fr?'3 fioles de vie':'3 life flasks'}<br>• <b style="color:#ffd36a">${it.name}</b> (${fr?'arme rare, dans votre sac':'rare weapon, in your bag'})</p>`,[[fr?'Merci !':'Thanks!',closeDlg]]);
+   try{trk('cadeau',{})}catch(e){}}catch(e){}}
  function tutMinSet(v){TU.min=v;try{localStorage.setItem('cendres_vael_tutmin',v?'1':'0')}catch(e){}tutTick()}
  function tutRestart(){Object.assign(TU,{i:0,mv:0,lx:null,ly:null,atk:0,sac:0,tal:0,min:false});try{localStorage.setItem('cendres_vael_tut','0');localStorage.setItem('cendres_vael_tutmin','0')}catch(e){}toast('💡 Le tutoriel recommence','leg')}
 setInterval(tutTick,250);
@@ -8994,42 +9014,57 @@ function drawPet(tt){const o=PETS[COS.pet];if(!COS.pet||!o||!cosOwn(o)||!P||P.x=
 /* ========== Cinématiques, dialogues et entrées de boss ========== */
 const CSRC={cine_fin4:"a/9/c40f68a96341da.webp",cine_fin1:"a/1/0fdd675faff448.webp",cine_fin2:"a/5/7856c7fd073bbb.webp",cine_fin3:"a/6/81f80d672c2eb4.webp",cine_fin5:"a/8/b187aa3e1cd919.webp",cine_intro1:"a/7/9a9ec4596969b6.webp",cine_intro2:"a/3/3377d32b8f91a3.webp",cine_intro3:"a/5/66405ca4d1a8d9.webp",cine_intro4:"a/4/4685bbe05be308.webp",cine_intro5:"a/1/0bac42092cb94f.webp",cine_intro6:"a/9/be6360e33be68d.webp"};/* images des cinématiques (cine_intro1…6) */
 const CINES={intro:{titre:'Cendres de Vael',panels:[
-  {img:'cine_intro1',t:'Il y a mille ans, Vael était la plus belle cité du Nord. Son roi rêvait de ne jamais mourir.',kb:[1.0,0,0,1.12,-3,-2],fb:'saturate(.9) sepia(.35) brightness(1.05)'},
-  {img:'cine_intro2',t:'Au plus profond de la terre, il trouva une flamme qui ne s’éteint jamais. Elle lui offrit l’éternité… et réclama tout le reste.',kb:[1.12,6,0,1.02,-2,0],fb:'hue-rotate(220deg) saturate(1.4) brightness(.75)'},
-  {img:'cine_intro3',t:'En une seule nuit, Vael brûla. Son peuple devint cendre… et son roi devint le Roi Cendre.',kb:[1.02,0,3,1.18,0,-2],fb:'saturate(1.6) contrast(1.2) brightness(.9) hue-rotate(-12deg)'},
-  {img:'cine_intro4',t:'Les Veilleurs, derniers chevaliers de la cité, l’enchaînèrent sous un sceau de runes. Ils jurèrent de veiller jusqu’à la fin des temps.',kb:[1.15,0,-3,1.02,0,2],fb:'sepia(.6) saturate(1.3) brightness(.8)'},
-  {img:'cine_intro5',t:'Les siècles ont passé. Les Veilleurs sont tombés en poussière. Et cette nuit… le sceau s’est fissuré.',kb:[1.04,0,0,1.16,-7,0],fb:'hue-rotate(240deg) saturate(1.2) brightness(.6) contrast(1.2)'},
-  {img:'cine_intro6',t:'Les morts se relèvent. Les loups descendent des forêts. Brumeval, dernier village de la vallée, attend un héros.',kb:[1.18,0,-4,1.02,0,2],fb:'saturate(.8) brightness(.85) hue-rotate(190deg)'}]}};
+  {img:'cine_intro1',voice:'narr/ci1.mp3',voiceEn:'narr/en/ci1.mp3',t:'Il y a mille ans, Vael était la plus belle cité du Nord. Son roi rêvait de ne jamais mourir.',kb:[1.0,0,0,1.12,-3,-2],fb:'saturate(.9) sepia(.35) brightness(1.05)'},
+  {img:'cine_intro2',voice:'narr/ci2.mp3',voiceEn:'narr/en/ci2.mp3',t:'Au plus profond de la terre, il trouva une flamme qui ne s’éteint jamais. Elle lui offrit l’éternité… et réclama tout le reste.',kb:[1.12,6,0,1.02,-2,0],fb:'hue-rotate(220deg) saturate(1.4) brightness(.75)'},
+  {img:'cine_intro3',voice:'narr/ci3.mp3',voiceEn:'narr/en/ci3.mp3',t:'En une seule nuit, Vael brûla. Son peuple devint cendre… et son roi devint le Roi Cendre.',kb:[1.02,0,3,1.18,0,-2],fb:'saturate(1.6) contrast(1.2) brightness(.9) hue-rotate(-12deg)'},
+  {img:'cine_intro4',voice:'narr/ci4.mp3',voiceEn:'narr/en/ci4.mp3',t:'Les Veilleurs, derniers chevaliers de la cité, l’enchaînèrent sous un sceau de runes. Ils jurèrent de veiller jusqu’à la fin des temps.',kb:[1.15,0,-3,1.02,0,2],fb:'sepia(.6) saturate(1.3) brightness(.8)'},
+  {img:'cine_intro5',voice:'narr/ci5.mp3',voiceEn:'narr/en/ci5.mp3',t:'Les siècles ont passé. Les Veilleurs sont tombés en poussière. Et cette nuit… le sceau s’est fissuré.',kb:[1.04,0,0,1.16,-7,0],fb:'hue-rotate(240deg) saturate(1.2) brightness(.6) contrast(1.2)'},
+  {img:'cine_intro6',voice:'narr/ci6.mp3',voiceEn:'narr/en/ci6.mp3',t:'Les morts se relèvent. Les loups descendent des forêts. Brumeval, dernier village de la vallée, attend un héros.',kb:[1.18,0,-4,1.02,0,2],fb:'saturate(.8) brightness(.85) hue-rotate(190deg)'}]}};
 
 CINES.outro={titre:'Cendres de Vael',sub:'Fin — merci d’avoir joué',panels:[
-  {img:'cine_fin1',t:'Au fond de l’Abîme, la Flamme Originelle s’éteignit enfin. Jusque dans le désert d’Ashkar, le vent cessa de hurler.',kb:[1.15,0,5,1.03,0,-3],fb:'sepia(.7) saturate(1.4) brightness(1.05)'},
-  {img:'cine_fin2',t:'Des Pics du Givre aux Îles Noyées, la glace fondit et la mer redescendit. Les sources chantèrent de nouveau sous le soleil.',kb:[1.02,0,0,1.15,0,2],fb:'hue-rotate(170deg) saturate(.8) brightness(1.1)'},
-  {img:'cine_fin3',t:'Sur les ruines de Vael, les cendres s’envolèrent. Des Cieux Brisés à la Forêt Sylvaine, des fleurs poussèrent entre les pierres.',kb:[1.04,-2,0,1.16,2,-2],fb:'saturate(.7) sepia(.3) brightness(1.1) hue-rotate(40deg)'},
-  {img:'cine_fin4',t:'Les Veilleurs, fidèles à leur serment jusqu’au bout, purent enfin reposer en paix.',kb:[1.15,0,6,1.03,0,-2],fb:'sepia(.8) saturate(1.2) brightness(.9)'},
-  {img:'cine_fin5',t:'À Brumeval, on alluma un grand feu pour le héros revenu des cendres. Mais au loin, une pierre de faille vibrait encore…',kb:[1.12,0,-4,1.2,0,8],fb:'saturate(1.2) brightness(.85) hue-rotate(-10deg)'}]};
+  {img:'cine_fin1',voice:'narr/co1.mp3',voiceEn:'narr/en/co1.mp3',t:'Au fond de l’Abîme, la Flamme Originelle s’éteignit enfin. Jusque dans le désert d’Ashkar, le vent cessa de hurler.',kb:[1.15,0,5,1.03,0,-3],fb:'sepia(.7) saturate(1.4) brightness(1.05)'},
+  {img:'cine_fin2',voice:'narr/co2.mp3',voiceEn:'narr/en/co2.mp3',t:'Des Pics du Givre aux Îles Noyées, la glace fondit et la mer redescendit. Les sources chantèrent de nouveau sous le soleil.',kb:[1.02,0,0,1.15,0,2],fb:'hue-rotate(170deg) saturate(.8) brightness(1.1)'},
+  {img:'cine_fin3',voice:'narr/co3.mp3',voiceEn:'narr/en/co3.mp3',t:'Sur les ruines de Vael, les cendres s’envolèrent. Des Cieux Brisés à la Forêt Sylvaine, des fleurs poussèrent entre les pierres.',kb:[1.04,-2,0,1.16,2,-2],fb:'saturate(.7) sepia(.3) brightness(1.1) hue-rotate(40deg)'},
+  {img:'cine_fin4',voice:'narr/co4.mp3',voiceEn:'narr/en/co4.mp3',t:'Les Veilleurs, fidèles à leur serment jusqu’au bout, purent enfin reposer en paix.',kb:[1.15,0,6,1.03,0,-2],fb:'sepia(.8) saturate(1.2) brightness(.9)'},
+  {img:'cine_fin5',voice:'narr/co5.mp3',voiceEn:'narr/en/co5.mp3',t:'À Brumeval, on alluma un grand feu pour le héros revenu des cendres. Mais au loin, une pierre de faille vibrait encore…',kb:[1.12,0,-4,1.2,0,8],fb:'saturate(1.2) brightness(.85) hue-rotate(-10deg)'}]};
 const CINE={on:false};
 const CALT={cine_fin4:['cine_intro4','sepia(.45) saturate(1.3) brightness(1.18) contrast(.95)']};
 Object.assign(CSRC,{"epl_loups_a": "fin/epl_loups_a.webp", "epl_loups_b": "fin/epl_loups_b.webp", "epl_grishak_a": "fin/epl_grishak_a.webp", "epl_grishak_b": "fin/epl_grishak_b.webp", "epl_eclaireurs_a": "fin/epl_eclaireurs_a.webp", "epl_eclaireurs_b": "fin/epl_eclaireurs_b.webp", "epl_caravane_a": "fin/epl_caravane_a.webp", "epl_serpentsq_a": "fin/epl_serpentsq_a.webp", "epl_serpentsq_b": "fin/epl_serpentsq_b.webp", "epl_chainesq_a": "fin/epl_chainesq_a.webp", "epl_contremaitreq_a": "fin/epl_contremaitreq_a.webp", "epl_lettresq_a": "fin/epl_lettresq_a.webp", "epl_lettresq_b": "fin/epl_lettresq_b.webp", "epl_abyssaux_a": "fin/epl_abyssaux_a.webp", "epl_amesq_a": "fin/epl_amesq_a.webp", "epl_mush_a": "fin/epl_mush_a.webp", "epl_mush_b": "fin/epl_mush_b.webp", "epl_vapeurq_a": "fin/epl_vapeurq_a.webp"});Object.assign(CSRC,{"epi_lune": "fin/epi_lune.webp", "epi_melisande": "fin/epi_melisande.webp", "epi_stele": "fin/epi_stele.webp", "epi_fresque": "fin/epi_fresque.webp", "epi_fete_guerrier": "fin/epi_fete_guerrier.webp", "epi_fete_magicien": "fin/epi_fete_magicien.webp", "epi_fete_chasseur": "fin/epi_fete_chasseur.webp", "epi_rebatir_guerrier": "fin/epi_rebatir_guerrier.webp", "epi_rebatir_magicien": "fin/epi_rebatir_magicien.webp", "epi_rebatir_chasseur": "fin/epi_rebatir_chasseur.webp", "epi_route_guerrier": "fin/epi_route_guerrier.webp", "epi_route_magicien": "fin/epi_route_magicien.webp", "epi_route_chasseur": "fin/epi_route_chasseur.webp", "epi_or_guerrier": "fin/epi_or_guerrier.webp", "epi_or_magicien": "fin/epi_or_magicien.webp", "epi_or_chasseur": "fin/epi_or_chasseur.webp", "epi_silence_guerrier": "fin/epi_silence_guerrier.webp", "epi_silence_magicien": "fin/epi_silence_magicien.webp", "epi_silence_chasseur": "fin/epi_silence_chasseur.webp"});
 function cineSrc(p){return CSRC[p.img]||null}
 function playCine(id,done){const C=CINES[id];if(!C){done&&done();return}const el=$('cine');CINE.on=true;CINE.id=id;CINE.i=-1;CINE.done=done;CINE.C=C;
   paused=true;clearInput&&clearInput();el.hidden=false;el.classList.remove('end');document.body.classList.add('incine');$('cTitle').textContent=C.titre||'';$('cSub').textContent=C.sub||'Une histoire de cendres et de serments';
-  requestAnimationFrame(()=>el.classList.add('on'));setTimeout(()=>cineNext(),700)}
-function cineShow(i){const C=CINE.C,p=C.panels[i],imgs=[$('cA'),$('cB')],cur=imgs[i%2],old=imgs[(i+1)%2],src=cineSrc(p);
+  CINE.vn=1;cvPrep(C.panels[0]);requestAnimationFrame(()=>el.classList.add('on'));setTimeout(()=>cineNext(),700)}
+const CVOP={cine_intro1:'22%',cine_intro2:'38%',cine_intro6:'55%'};
+const CVID={cine_fin1:'cine/outro1.mp4',cine_fin2:'cine/outro2.mp4',cine_fin3:'cine/outro3.mp4',cine_fin4:'cine/outro4.mp4',cine_fin5:'cine/outro5.mp4',cine_intro1:'cine/intro1.mp4',cine_intro2:'cine/intro2.mp4',cine_intro3:'cine/intro3.mp4',cine_intro4:'cine/intro4.mp4',cine_intro5:'cine/intro5.mp4',cine_intro6:'cine/intro6.mp4'};
+function cvPrep(p){const u=p&&CVID[p.img];if(!u)return;const v=$(CINE.vn===0?'cvB':'cvA');if(v.dataset.u!==u){v.dataset.u=u;v.src=u+'?v='+GAMEV;try{v.load()}catch(e){}}}
+function cvStop(){['cvA','cvB'].forEach(id=>{const v=$(id);v.classList.remove('on');try{v.pause()}catch(e){}})}
+function cineVid(i,p){const u=CVID[p.img];if(!u)return false;const vs=[$('cvA'),$('cvB')],v=vs[i%2],o=vs[(i+1)%2];CINE.vn=i%2;
+  if(v.dataset.u!==u){v.dataset.u=u;v.src=u+'?v='+GAMEV}
+  v.onerror=()=>{v.classList.remove('on');v.dataset.u='';const im=$(i%2?'cB':'cA');im.src=cineSrc(p)||IMG2.titre;im.classList.add('on')};
+  try{v.currentTime=0}catch(e){}v.style.objectPosition=(CVOP[p.img]||'50%')+' 50%';v.muted=true;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});
+  v.classList.add('on');o.classList.remove('on');try{o.pause()}catch(e){}$('cA').classList.remove('on');$('cB').classList.remove('on');
+  const nx=CINE.C.panels[i+1];if(nx&&CVID[nx.img]&&o.dataset.u!==CVID[nx.img]){o.dataset.u=CVID[nx.img];o.src=CVID[nx.img]+'?v='+GAMEV;o.preload='auto';try{o.load()}catch(e){}}
+  return true}
+function cineShow(i){const C=CINE.C,p=C.panels[i],imgs=[$('cA'),$('cB')],cur=imgs[i%2],old=imgs[(i+1)%2],src=cineSrc(p);const vid=cineVid(i,p);if(!vid)cvStop();
   const alt=!src&&CALT[p.img]&&CSRC[CALT[p.img][0]];cur.src=src||alt||IMG2.titre;cur.style.objectPosition=(p.op||'50%')+' 50%';cur.style.filter=src?'':alt?CALT[p.img][1]:p.fb||'';const k=p.kb,D=Math.max(7000,p.t.length*75+2600);
   if(cur.getAnimations)cur.getAnimations().forEach(a=>a.cancel());
   try{cur.animate([{transform:`scale(${k[0]}) translate(${k[1]}%,${k[2]}%)`},{transform:`scale(${k[3]}) translate(${k[4]}%,${k[5]}%)`}],{duration:D+1600,easing:'ease-in-out',fill:'forwards'})}catch(e){}
-  cur.classList.add('on');old.classList.remove('on');
+  if(!vid){cur.classList.add('on');old.classList.remove('on')}
   const T=$('cT');T.textContent='';T.classList.remove('done');CINE.full=vt(p.t);CINE.ci=0;CINE.typing=true;clearInterval(CINE.ty);clearTimeout(CINE.adv);
   CINE.ty=setInterval(()=>{CINE.ci+=1;T.textContent=CINE.full.slice(0,CINE.ci);if(CINE.ci>=CINE.full.length)cineTyped()},34);
   $('cDots').innerHTML=C.panels.map((_,j)=>`<i class="${j===i?'on':j<i?'past':''}"></i>`).join('');
-  if(p.voice&&CINE.audio!==false){try{CINE.v&&CINE.v.pause();CINE.v=new Audio(p.voice);CINE.v.volume=Math.min(1,CFG.master*1.1);CINE.v.play().catch(()=>{})}catch(e){}}}
-function cineTyped(){clearInterval(CINE.ty);CINE.typing=false;$('cT').textContent=CINE.full;$('cT').classList.add('done');clearTimeout(CINE.adv);CINE.adv=setTimeout(cineNext,3200)}
+  try{CINE.v&&CINE.v.pause()}catch(e){}CINE.v=null;
+  const vsrc=(typeof VLANG!=='undefined'&&VLANG==='en')?p.voiceEn:p.voice;
+  if(vsrc&&CINE.audio!==false&&CFG.narr!==0&&typeof AU!=='undefined'&&AU&&AU.on){try{const v=new Audio(vsrc+'?v='+GAMEV);v.volume=Math.min(1,CFG.master*1.1);v.onerror=()=>{if(CINE.v===v)CINE.v=null};CINE.v=v;setTimeout(()=>{if(CINE.v===v)v.play().catch(()=>{})},500)}catch(e){}}}
+function cineTyped(){clearInterval(CINE.ty);CINE.typing=false;$('cT').textContent=CINE.full;$('cT').classList.add('done');clearTimeout(CINE.adv);
+  let w=3200;const v=CINE.v;try{if(v&&!v.paused&&isFinite(v.duration)&&v.duration>0)w=Math.max(1500,(v.duration-v.currentTime)*1000+1100);else if(v&&v.paused&&v.currentTime===0)w=Math.max(w,9000)}catch(e){}
+  CINE.adv=setTimeout(cineNext,w)}
 function cineNext(){if(!CINE.on)return;CINE.i++;if(CINE.i>=CINE.C.panels.length){cineEnd();return}cineShow(CINE.i)}
 function cineEnd(){clearTimeout(CINE.adv);clearInterval(CINE.ty);const el=$('cine');if(CINE.C.titre&&!CINE.titled){CINE.titled=true;el.classList.add('end');sfx('legend');CINE.adv=setTimeout(cineClose,3800);return}cineClose()}
-function cineClose(){const el=$('cine');clearTimeout(CINE.adv);clearInterval(CINE.ty);try{CINE.v&&CINE.v.pause()}catch(e){}el.classList.remove('on');CINE.on=false;CINE.titled=false;document.body.classList.remove('incine');
+function cineClose(){const el=$('cine');clearTimeout(CINE.adv);clearInterval(CINE.ty);cvStop();try{CINE.v&&CINE.v.pause()}catch(e){}el.classList.remove('on');CINE.on=false;CINE.titled=false;document.body.classList.remove('incine');
   setTimeout(()=>{el.hidden=true;el.classList.remove('end');$('cA').classList.remove('on');$('cB').classList.remove('on')},700);paused=false;const d=CINE.done;CINE.done=null;d&&d()}
 $('cTap').addEventListener('click',()=>{if(!CINE.on)return;if(CINE.typing)cineTyped();else if(CINE.titled)cineClose();else{clearTimeout(CINE.adv);cineNext()}});
-$('cSkip').addEventListener('click',()=>{if(CINE.on){CINE.titled=true;cineClose()}});
+$('cSkip').addEventListener('click',()=>{if(CINE.on){try{trk('cine_passee',{id:String(CINE.id||''),i:CINE.i|0})}catch(e){}CINE.titled=true;cineClose()}});
 
 /* ----- Dialogues (boîte en bas de l'écran, portrait + nom + texte qui s'écrit) ----- */
 const SAY={on:false,q:[],cb:null};
@@ -9422,7 +9457,7 @@ async function openHC(){if(!hcOn())return;await hcSync();const d=hcDay(),C=hcS()
 function hcUpd(){const b=$('bHallo');if(!b)return;b.hidden=!hcOn();const sm=b.querySelector('small');if(sm)sm.textContent=LV(['Citrouilles','Pumpkins']);const dt=$('hcDot');if(dt)dt.hidden=hcDone()}
 setTimeout(()=>{try{const b=$('bHallo');if(b)b.onclick=()=>openHC();hcUpd();setInterval(hcUpd,60000);setTimeout(hcSync,4500)}catch(e){}},600);
 /* ========== Réglages ========== */
-const GAMEV=256;const GAMEVN=()=>'1.'+Math.max(1,GAMEV-168);
+const GAMEV=257;const GAMEVN=()=>'1.'+Math.max(1,GAMEV-168);
 const CFG={master:.9,music:.55,sfx:.6,shake:1,dmg:1,flash:1,fx:1,narr:1,narrSub:0,vib:1};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('cendres_vael_cfg')||'{}'))}catch(e){}
 function cfgSave(){try{localStorage.setItem('cendres_vael_cfg',JSON.stringify(CFG))}catch(e){}}
