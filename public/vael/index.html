@@ -527,7 +527,7 @@ img.gi{border-radius:6px}
 /* ===== Cinématiques et dialogues ===== */
 #cine{position:fixed;inset:0;z-index:60;background:#000;opacity:0;transition:opacity .7s;overflow:hidden}
 #cine.on{opacity:1}
-.cimg{position:absolute;inset:0}.cimg img,.cimg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s ease-in-out;will-change:transform,opacity}.cimg img.on,.cimg video.on{opacity:1}
+.cimg{position:absolute;inset:0}.cimg img,.cimg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s ease-in-out;will-change:transform,opacity}.cimg img.on,.cimg video.on{opacity:1}.cimg video::-webkit-media-controls,.cimg video::-webkit-media-controls-start-playback-button,.cimg video::-webkit-media-controls-overlay-play-button,.cimg video::-webkit-media-controls-panel{display:none!important;-webkit-appearance:none;opacity:0!important}.cimg video{pointer-events:none;background:transparent}
 .cvig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 45%,#000c 100%),linear-gradient(180deg,transparent 55%,#000e 88%)}
 .cbar{position:absolute;left:0;right:0;height:9vh;background:#000}.cbar.t{top:0}.cbar.b{bottom:0}
 .ctxt{position:absolute;left:0;right:0;bottom:calc(9vh + 12px);padding:0 max(22px,6vw);text-align:center}
@@ -650,7 +650,7 @@ function go(ev){if(ev){ev.preventDefault();ev.stopPropagation()}
   setTimeout(function(){st=1;{const e=document.getElementById('introSk');if(e)e.style.opacity='1'}},900)}
 o.addEventListener('pointerup',go);o.addEventListener('keydown',go);o.addEventListener('pointerdown',function(e){e.stopPropagation()});})();</script>
 <div id="hurtV"></div><div id="flashV"></div>
-<div id="cine" hidden><div class="cimg"><img id="cA" alt=""><img id="cB" alt=""><video id="cvA" muted playsinline preload="auto"></video><video id="cvB" muted playsinline preload="auto"></video></div><div class="cvig"></div><div class="cbar t"></div><div class="cbar b"></div>
+<div id="cine" hidden><div class="cimg"><img id="cA" alt=""><img id="cB" alt=""><video id="cvA" muted playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video><video id="cvB" muted playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video></div><div class="cvig"></div><div class="cbar t"></div><div class="cbar b"></div>
 <div class="ctxt"><p id="cT"></p><div id="cDots"></div></div><div class="cend"><span class="eyebrow" id="cSub">Une histoire de cendres et de serments</span><h1 id="cTitle"></h1></div><div id="cTap"></div><button id="cSkip">Passer ›</button></div>
 <div id="say" hidden><img id="sayP" alt=""><div class="sayb"><b id="sayN"></b><p id="sayT"></p><small>Touchez pour continuer ▸</small></div></div>
 <div id="lbT" class="lbar"></div><div id="lbB" class="lbar"></div>
@@ -9042,7 +9042,9 @@ function cineVid(i,p){const u=CVID[p.img];if(!u)return false;const vs=[$('cvA'),
   if(v.dataset.u!==u){v.dataset.u=u;v.src=u+'?v='+GAMEV}
   v.onerror=()=>{v.classList.remove('on');v.dataset.u='';const im=$(i%2?'cB':'cA');im.src=cineSrc(p)||IMG2.titre;im.classList.add('on')};
   try{v.currentTime=0}catch(e){}v.style.objectPosition=(CVOP[p.img]||'50%')+' 50%';v.muted=true;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});
-  v.classList.add('on');o.classList.remove('on');try{o.pause()}catch(e){}$('cA').classList.remove('on');$('cB').classList.remove('on');
+  const show=()=>{v.classList.add('on');o.classList.remove('on');try{o.pause()}catch(e){}$('cA').classList.remove('on');$('cB').classList.remove('on')};
+  v.ontimeupdate=()=>{if(v.duration&&v.currentTime>v.duration-.35){try{v.pause()}catch(e){}}};v.onended=null;
+  if(v.readyState>=3&&!v.paused)show();else{let done=0;const go=()=>{if(done)return;done=1;show()};v.addEventListener('playing',go,{once:true});setTimeout(()=>{if(v.readyState>=2)go()},900);setTimeout(go,2500)}
   const nx=CINE.C.panels[i+1];if(nx&&CVID[nx.img]&&o.dataset.u!==CVID[nx.img]){o.dataset.u=CVID[nx.img];o.src=CVID[nx.img]+'?v='+GAMEV;o.preload='auto';try{o.load()}catch(e){}}
   return true}
 function cineShow(i){const C=CINE.C,p=C.panels[i],imgs=[$('cA'),$('cB')],cur=imgs[i%2],old=imgs[(i+1)%2],src=cineSrc(p);const vid=cineVid(i,p);if(!vid)cvStop();
@@ -9457,7 +9459,7 @@ async function openHC(){if(!hcOn())return;await hcSync();const d=hcDay(),C=hcS()
 function hcUpd(){const b=$('bHallo');if(!b)return;b.hidden=!hcOn();const sm=b.querySelector('small');if(sm)sm.textContent=LV(['Citrouilles','Pumpkins']);const dt=$('hcDot');if(dt)dt.hidden=hcDone()}
 setTimeout(()=>{try{const b=$('bHallo');if(b)b.onclick=()=>openHC();hcUpd();setInterval(hcUpd,60000);setTimeout(hcSync,4500)}catch(e){}},600);
 /* ========== Réglages ========== */
-const GAMEV=257;const GAMEVN=()=>'1.'+Math.max(1,GAMEV-168);
+const GAMEV=258;const GAMEVN=()=>'1.'+Math.max(1,GAMEV-168);
 const CFG={master:.9,music:.55,sfx:.6,shake:1,dmg:1,flash:1,fx:1,narr:1,narrSub:0,vib:1};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('cendres_vael_cfg')||'{}'))}catch(e){}
 function cfgSave(){try{localStorage.setItem('cendres_vael_cfg',JSON.stringify(CFG))}catch(e){}}
